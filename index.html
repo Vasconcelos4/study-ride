@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Study Ride</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eceef2; --line:#d8dce3;
+    --text:#14161a; --muted:#5d6472;
+    --accent:#2f6df6; --accent-ink:#ffffff;
+    --ok:#0f8a4d; --ok-bg:#e3f5ea;
+    --no:#c02a37; --no-bg:#fdeaec;
+    --math:#2f6df6; --spanish:#c2410c; --chem:#7c3aed; --hist:#0e7490; --drive:#b45309;
+    --r:14px; --tap:60px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14161a; --surface:#1d2026; --surface-2:#262a32; --line:#343945;
+      --text:#eef0f4; --muted:#9aa2b1;
+      --accent:#5b8cff; --accent-ink:#0b0d11;
+      --ok:#4ade80; --ok-bg:#12301f;
+      --no:#f87171; --no-bg:#3a1417;
+      --math:#5b8cff; --spanish:#fb923c; --chem:#a78bfa; --hist:#22d3ee; --drive:#fbbf24;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font:500 17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overscroll-behavior:none;
+  }
+  /* Deliberately motionless: this gets used in a moving car. */
+  *{transition:none !important;animation:none !important}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 28px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .hide{display:none !important}
+
+  header{display:flex;align-items:center;gap:10px;margin:4px 0 18px;min-height:44px}
+  header h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.2px;flex:1;min-width:0}
+  header h1 small{display:block;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:1px}
+  .who{
+    display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px;font-size:15px;font-weight:600;min-height:40px;flex:none
+  }
+  .icon-btn{
+    width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;
+    background:var(--surface);border:1px solid var(--line);font-size:18px;font-weight:700
+  }
+  .icon-btn.on{background:var(--no);color:#fff;border-color:var(--no)}
+
+  .gate{text-align:center;padding-top:56px}
+  .gate h2{font-size:26px;margin:0 0 6px;letter-spacing:-.4px}
+  .gate p{color:var(--muted);margin:0 0 30px;font-weight:500}
+  .who-btn{
+    display:block;width:100%;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r);padding:20px;margin-bottom:12px;font-size:20px;font-weight:700;min-height:var(--tap)
+  }
+
+  .row{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:16px;margin-bottom:11px;min-height:var(--tap)
+  }
+  .row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .row .n{flex:1;min-width:0}
+  .row .n b{display:block;font-size:17.5px;font-weight:700;letter-spacing:-.2px}
+  .row .n span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;font-weight:500}
+  .row .go{font-size:21px;color:var(--muted);font-weight:700;flex:none}
+  .bar{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;border-radius:999px}
+
+  .reset-btn{
+    border:1.5px solid var(--no);color:var(--no);background:var(--no-bg);
+    border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;flex:none;min-height:44px
+  }
+  .banner{
+    background:var(--no-bg);border:1px solid var(--no);color:var(--no);
+    border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;margin-bottom:14px
+  }
+  .note{color:var(--muted);font-size:14px;text-align:center;margin-top:20px;line-height:1.5}
+
+  /* ---- teach ---- */
+  .teach h2{font-size:15px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin:0 0 10px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+  .panel p{margin:0 0 12px;font-size:16.5px;line-height:1.55}
+  .panel p:last-child{margin-bottom:0}
+  .formula{
+    background:var(--surface-2);border-radius:10px;padding:13px 15px;margin:12px 0;
+    font-size:17px;font-weight:700;text-align:center;letter-spacing:-.2px
+  }
+  .step{display:flex;gap:11px;margin-bottom:11px;font-size:16px;line-height:1.5}
+  .step .i{
+    width:24px;height:24px;flex:none;border-radius:7px;background:var(--surface-2);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted);margin-top:1px
+  }
+  .ans{border-top:1px solid var(--line);margin-top:14px;padding-top:13px;font-size:17px;font-weight:700}
+  .ans span{color:var(--ok)}
+
+  /* ---- session ---- */
+  .meta{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:600;margin-bottom:10px}
+  .meta .bar{flex:1;margin:0}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:22px 20px;margin-bottom:16px;min-height:130px;
+    display:flex;flex-direction:column;justify-content:center
+  }
+  .tag{font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-bottom:11px}
+  .q{font-size:22px;font-weight:700;line-height:1.32;letter-spacing:-.3px;margin:0}
+  .q em{font-style:normal;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+  .opt{
+    display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+    background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);
+    padding:15px 16px;margin-bottom:10px;font-size:17px;font-weight:600;min-height:var(--tap)
+  }
+  .opt .k{
+    width:29px;height:29px;flex:none;border-radius:8px;background:var(--surface-2);
+    display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--muted)
+  }
+  .opt .t{flex:1}
+  .opt.right{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.right .k{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--no);background:var(--no-bg)}
+  .opt.wrong .k{background:var(--no);color:#fff}
+  .opt.dim{opacity:.45}
+
+  .primary{
+    display:block;width:100%;background:var(--accent);color:var(--accent-ink);
+    border-radius:var(--r);padding:18px;font-size:18px;font-weight:700;min-height:var(--tap);text-align:center
+  }
+  .ghost{
+    display:block;width:100%;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r);padding:16px;font-size:17px;font-weight:600;min-height:var(--tap);
+    text-align:center;margin-top:10px
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row2 .grade{
+    border-radius:var(--r);padding:17px 12px;font-size:17px;font-weight:700;min-height:var(--tap);
+    border:1.5px solid var(--line);background:var(--surface)
+  }
+  .row2 .grade.got{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+  .row2 .grade.miss{border-color:var(--no);color:var(--no);background:var(--no-bg)}
+
+  .why{
+    background:var(--surface-2);border-radius:12px;padding:14px 15px;margin-bottom:14px;
+    font-size:15.5px;line-height:1.5;font-weight:500
+  }
+  .why b{font-weight:700}
+
+  .done{text-align:center;padding-top:26px}
+  .score{font-size:58px;font-weight:800;letter-spacing:-2px;line-height:1;margin:0 0 6px}
+  .done h2{font-size:22px;margin:0 0 6px;letter-spacing:-.3px}
+  .done p{color:var(--muted);margin:0 0 26px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="gate" class="gate">
+    <h2>Study Ride</h2>
+    <p>Who is studying?</p>
+    <div id="whoList"></div>
+  </section>
+
+  <section id="subjects" class="hide">
+    <header>
+      <h1>Study Ride</h1>
+      <button class="who" id="whoChip"></button>
+    </header>
+    <div id="subjList"></div>
+    <p class="note" id="subjNote"></p>
+  </section>
+
+  <section id="lessons" class="hide">
+    <header>
+      <button class="icon-btn" id="lessBack" aria-label="Back">&larr;</button>
+      <h1 id="lessTitle"></h1>
+      <button class="icon-btn" id="resetMode" aria-label="Reset scores" title="Reset scores">&#8635;</button>
+    </header>
+    <div id="resetBanner" class="banner hide">
+      Reset mode. Tap a lesson to clear its score. Tap <b>&#8635;</b> again to exit.
+    </div>
+    <div id="lessList"></div>
+    <button class="ghost hide" id="resetAll">Reset every lesson in this subject</button>
+  </section>
+
+  <section id="teach" class="hide">
+    <header>
+      <button class="icon-btn" id="teachBack" aria-label="Back">&larr;</button>
+      <h1 id="teachTitle"></h1>
+    </header>
+    <div class="teach">
+      <h2>The idea</h2>
+      <div class="panel" id="teachIdea"></div>
+      <h2>Worked example</h2>
+      <div class="panel" id="teachEx"></div>
+    </div>
+    <button class="primary" id="teachGo">Start practice</button>
+  </section>
+
+  <section id="quiz" class="hide">
+    <header>
+      <button class="icon-btn" id="quitBtn" aria-label="Back">&larr;</button>
+      <h1 id="quizTitle"></h1>
+    </header>
+    <div class="meta">
+      <span id="count"></span>
+      <div class="bar"><i id="qbar"></i></div>
+    </div>
+    <div class="card">
+      <div class="tag" id="qtag"></div>
+      <p class="q" id="qtext"></p>
+    </div>
+    <div id="opts"></div>
+    <div id="reveal" class="hide">
+      <div class="why" id="why"></div>
+      <button class="primary" id="nextBtn">Next</button>
+    </div>
+  </section>
+
+  <section id="done" class="hide">
+    <div class="done">
+      <p class="score" id="scoreNum"></p>
+      <h2 id="doneMsg"></h2>
+      <p id="doneSub"></p>
+      <button class="primary" id="againBtn">Practice this lesson again</button>
+      <button class="ghost" id="lessonsBtn">Back to lessons</button>
+      <button class="ghost" id="resetThis">Reset this lesson's score</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================================
+   STUDY RIDE -- offline study app for car rides
+   10th grade
+   Content built from their own 2026-27 course materials.
+
+   STRUCTURE
+   ---------
+   CONTENT -> subject -> lessons[] -> items[]
+
+   A LESSON
+     { id:"unique-id", name:"Lesson name", sub:"short description",
+       teach:{...},        // optional -- shown before practice
+       round:20,           // optional -- cards per round (default ROUND_SIZE)
+       items:[...] }
+
+   A TEACH SCREEN (optional, currently used by Math)
+     teach:{
+       idea:["Paragraph.", {f:"A formula on its own line"}, "Another paragraph."],
+       ex:{ q:"The problem.", steps:["Step one.","Step two."], a:"The answer." }
+     }
+
+   A QUESTION -- two formats
+     Multiple choice:
+       { q:"Question?", a:"Correct", wrong:["No 1","No 2","No 3"], why:"Explanation." }
+     Flip card (self-graded):
+       { flip:true, q:"Front", a:"Back", why:"Optional note." }
+
+   Basic HTML works in any text: <b>bold</b>, <i>italic</i>, <em>underline</em>.
+   ========================================================================= */
+
+const CONTENT = {
+
+/* ======================================================================
+   MATH -- Geometry, Chapter 1 "A Beginning of Geometry" (Pearson)
+   Sections 1.4-1.7 plus the Clock Problems handout.
+   Word problems use soccer and game-map contexts wherever they fit.
+   ====================================================================== */
+math: {
+  name:"Math", sub:"Geometry — Chapter 1", color:"var(--math)",
+  lessons:[
+
+  { id:"g14", name:"1.4 Segments and Their Measure", sub:"Ruler & Segment Addition Postulates",
+    teach:{
+      idea:[
+        "Every point on a line can be paired with a real number called its <b>coordinate</b>. The distance between two points is the absolute value of the difference of their coordinates.",
+        {f:"AB = |x₂ − x₁|"},
+        "Absolute value is why order does not matter — you get the same distance either way. Two segments with equal length are <b>congruent</b>, marked with matching tick marks.",
+        "If point B lies between A and C, the <b>Segment Addition Postulate</b> says the pieces add up to the whole.",
+        {f:"AB + BC = AC"},
+        "A <b>midpoint</b> divides a segment into two congruent halves. Anything passing through that midpoint — a line, ray, segment, or plane — is a <b>segment bisector</b>."
+      ],
+      ex:{
+        q:"A touchline is marked every yard. Your near post sits at coordinate −11, the corner flag at 5. How far apart are they?",
+        steps:[
+          "Use the Ruler Postulate: distance is |x₂ − x₁|.",
+          "Substitute: |5 − (−11)|.",
+          "Subtracting a negative adds: |5 + 11| = |16|.",
+          "Take the absolute value: 16."
+        ],
+        a:"16 yards. Reversing it gives |−11 − 5| = |−16| = 16, the same distance."
+      }
+    },
+    items:[
+      { q:"Distance between two points on a number line?", a:"|x₂ − x₁|",
+        wrong:["x₂ − x₁","x₂ + x₁","(x₂ − x₁)²"],
+        why:"The Ruler Postulate. Absolute value keeps distance positive no matter which coordinate you subtract first." },
+      { q:"Cones sit at −3 and 9 on the touchline. How far apart?", a:"12",
+        wrong:["6","−12","3"],
+        why:"|9 − (−3)| = |12| = 12. Subtracting a negative adds." },
+      { q:"You sprint A→B→C in a straight line. AB = 14 yd, BC = 9 yd. What is AC?", a:"23 yd",
+        wrong:["5 yd","126 yd","11.5 yd"],
+        why:"Segment Addition Postulate: <b>AB + BC = AC</b>, so 14 + 9 = 23." },
+      { q:"A run from goal line to midfield is AC = 60 yd. You are at B with AB = 22 yd. Find BC.", a:"38 yd",
+        wrong:["82 yd","30 yd","18 yd"],
+        why:"AB + BC = AC, so BC = 60 − 22 = 38." },
+      { q:"Two segments are congruent when...", a:"They have the same length",
+        wrong:["They point the same direction","They share an endpoint","They lie on the same line"],
+        why:"Congruent means equal measure. In a figure they are marked with the same number of tick marks." },
+      { q:"M is the midpoint of AB. If AM = 7.5, what is AB?", a:"15",
+        wrong:["7.5","3.75","22.5"],
+        why:"A midpoint makes two congruent halves, so the whole is double one half." },
+      { q:"A segment bisector must pass through the segment's...", a:"Midpoint",
+        wrong:["Endpoint","Longest side","Coordinate zero"],
+        why:"A line, ray, segment, or plane through the midpoint bisects the segment." },
+      { q:"BG runs from −6 to 3 and AC from −10 to −1. Are they congruent?", a:"Yes — both measure 9",
+        wrong:["No — BG is longer","No — AC is longer","Cannot tell without a ruler"],
+        why:"BG = |3 − (−6)| = 9 and AC = |−1 − (−10)| = 9. Equal lengths means congruent." },
+      { q:"If AB + BC = AC, what must be true about B?", a:"B is between A and C",
+        wrong:["B is the midpoint of AC","B is outside segment AC","B equals A"],
+        why:"The Segment Addition Postulate works both directions — the sum proves betweenness." },
+      { flip:true, q:"State the Segment Addition Postulate.",
+        a:"If B is between A and C, then AB + BC = AC.",
+        why:"And the converse holds: if AB + BC = AC, then B is between A and C." }
+    ]},
+
+  { id:"g15", name:"1.5 Angles and Their Measure", sub:"Protractor Postulate & classifying angles",
+    teach:{
+      idea:[
+        "An angle is measured in degrees with a protractor. Just like segments on a ruler, the measure is the <b>difference</b> of the two readings.",
+        {f:"m∠ABC = |reading₂ − reading₁|"},
+        "Angles are classified entirely by their measure:",
+        {f:"acute &lt; 90° &nbsp;•&nbsp; right = 90° &nbsp;•&nbsp; obtuse 90–180° &nbsp;•&nbsp; straight = 180°"},
+        "Angles with the same measure are <b>congruent</b>, marked with matching arcs. A ray that splits an angle into two congruent angles is an <b>angle bisector</b>."
+      ],
+      ex:{
+        q:"You are lining up a shot. One protractor ray reads 165°, the other reads 0°. Find the measure and classify it.",
+        steps:[
+          "Protractor Postulate: subtract the readings and take the absolute value.",
+          "m∠RQN = |165 − 0| = 165°.",
+          "Compare to the categories: 165 is more than 90 but less than 180.",
+          "That range is obtuse."
+        ],
+        a:"165°, an obtuse angle — a wide open look at goal."
+      }
+    },
+    items:[
+      { q:"An angle measuring 43° is...", a:"Acute",
+        wrong:["Right","Obtuse","Straight"],
+        why:"Less than 90° is acute." },
+      { q:"An angle measuring exactly 180° is...", a:"Straight",
+        wrong:["Obtuse","Right","Reflex"],
+        why:"A straight angle forms a line — its two sides are opposite rays." },
+      { q:"An angle measuring 112° is...", a:"Obtuse",
+        wrong:["Acute","Right","Straight"],
+        why:"Between 90° and 180° is obtuse." },
+      { q:"Protractor readings of 20° and 75°. What is the angle measure?", a:"55°",
+        wrong:["95°","20°","75°"],
+        why:"|75 − 20| = 55°. Same subtraction idea as the Ruler Postulate." },
+      { q:"Ray BD bisects ∠ABC. If ∠ABC = 84°, what is ∠ABD?", a:"42°",
+        wrong:["84°","168°","21°"],
+        why:"A bisector creates two congruent angles, so each is half of 84°." },
+      { q:"Ray QS bisects ∠PQR and ∠PQS = 31°. Find ∠PQR.", a:"62°",
+        wrong:["31°","15.5°","124°"],
+        why:"Each half is 31°, so the whole angle is double." },
+      { q:"Two angles are congruent when...", a:"They have equal measures",
+        wrong:["Their sides are equal in length","They share a vertex","They are both acute"],
+        why:"Angle congruence depends only on measure, never on how long the sides are drawn." },
+      { q:"A corner flag makes a 90° angle with the goal line. That angle is...", a:"Right",
+        wrong:["Acute","Obtuse","Straight"],
+        why:"Exactly 90° is a right angle, usually marked with a small square." },
+      { flip:true, q:"Name the four angle classifications and their measures.",
+        a:"Acute: less than 90°.   Right: exactly 90°.   Obtuse: between 90° and 180°.   Straight: exactly 180°.",
+        why:"Every angle in Chapter 1 fits one of these four." }
+    ]},
+
+  { id:"g16", name:"1.6 Angle Pairs", sub:"Vertical, linear pair, complementary, supplementary",
+    teach:{
+      idea:[
+        "Chapter 1's angle pairs are all about <b>position</b> or <b>sum</b>.",
+        "<b>Adjacent</b> angles share a vertex and a side but no interior points. <b>Vertical</b> angles sit across from each other where two lines cross — their sides form opposite rays, and vertical angles are always congruent.",
+        "A <b>linear pair</b> is two adjacent angles whose noncommon sides form opposite rays. They always sum to 180°.",
+        {f:"complementary = 90° &nbsp;&nbsp;•&nbsp;&nbsp; supplementary = 180°"},
+        "A memory hook: <b>C</b> comes before <b>S</b> in the alphabet, and 90 comes before 180."
+      ],
+      ex:{
+        q:"Two angles are complementary. One measures (2x + 10)° and the other measures (3x)°. Find both.",
+        steps:[
+          "Complementary means the measures sum to 90°.",
+          "Write the equation: (2x + 10) + 3x = 90.",
+          "Combine like terms: 5x + 10 = 90, so 5x = 80 and x = 16.",
+          "Substitute back: 2(16) + 10 = 42° and 3(16) = 48°."
+        ],
+        a:"42° and 48° — and they check out, since 42 + 48 = 90."
+      }
+    },
+    items:[
+      { q:"Two angles are complementary. Their measures sum to...", a:"90°",
+        wrong:["180°","360°","45°"],
+        why:"<b>C</b>omplementary = 90°, <b>S</b>upplementary = 180°. C before S, 90 before 180." },
+      { q:"Two angles are supplementary. Their measures sum to...", a:"180°",
+        wrong:["90°","360°","270°"],
+        why:"Supplementary angles form a straight line when adjacent." },
+      { q:"∠A and ∠B are complementary. ∠A = 27°. Find ∠B.", a:"63°",
+        wrong:["153°","73°","27°"],
+        why:"90 − 27 = 63." },
+      { q:"∠C and ∠D are supplementary. ∠C = 147°. Find ∠D.", a:"33°",
+        wrong:["43°","213°","147°"],
+        why:"180 − 147 = 33." },
+      { q:"Vertical angles are always...", a:"Congruent",
+        wrong:["Supplementary","Complementary","Adjacent"],
+        why:"When two lines cross, opposite angles are equal. That is one of the most-used facts in the whole course." },
+      { q:"Two angles form a linear pair. One is 118°. Find the other.", a:"62°",
+        wrong:["118°","242°","28°"],
+        why:"A linear pair is supplementary, so 180 − 118 = 62." },
+      { q:"Two angles are adjacent when they...", a:"Share a vertex and a side, with no interior points in common",
+        wrong:["Are equal in measure","Sum to 180°","Are formed by two crossing lines"],
+        why:"Adjacent is purely about position, not measure." },
+      { q:"Which is true of every linear pair?", a:"They are adjacent and supplementary",
+        wrong:["They are vertical and congruent","They are complementary","They are always right angles"],
+        why:"The noncommon sides form opposite rays, which makes a straight 180° line." },
+      { q:"Two angles are supplementary: (x + 40)° and (3x)°. Find x.", a:"35",
+        wrong:["25","45","140"],
+        why:"(x + 40) + 3x = 180, so 4x = 140 and x = 35. The angles are 75° and 105°." },
+      { flip:true, q:"Vertical angles vs. linear pair — what is the difference?",
+        a:"Vertical angles are across from each other and congruent.   A linear pair is side by side and supplementary (180°).",
+        why:"Crossing lines create both at once: two pairs of vertical angles and four linear pairs." }
+    ]},
+
+  { id:"g17", name:"1.7 Midpoint and Distance", sub:"Coordinate geometry formulas",
+    teach:{
+      idea:[
+        "On the coordinate plane, the <b>midpoint</b> is just the average of the endpoints — average the x's, average the y's.",
+        {f:"M = ( (x₁+x₂)/2 , (y₁+y₂)/2 )"},
+        "The <b>distance formula</b> is the Pythagorean theorem in disguise: the x-gap and the y-gap are the two legs of a right triangle, and the distance is the hypotenuse.",
+        {f:"d = √( (x₂−x₁)² + (y₂−y₁)² )"},
+        "Midpoint <b>averages</b> and produces a point. Distance <b>subtracts</b> and produces a number. Mixing them up is the most common error in this section."
+      ],
+      ex:{
+        q:"On a game map, your spawn is at (−3, 3) and the objective is at (1, 0). Find the halfway waypoint and the straight-line distance.",
+        steps:[
+          "Midpoint: average the x's → (−3 + 1)/2 = −2/2 = −1.",
+          "Average the y's → (3 + 0)/2 = 1.5. So M(−1, 1.5).",
+          "Distance: x-gap = 1 − (−3) = 4, y-gap = 0 − 3 = −3.",
+          "d = √(4² + (−3)²) = √(16 + 9) = √25 = 5."
+        ],
+        a:"Waypoint M(−1, 1.5), distance 5 units — a clean 3-4-5 triangle."
+      }
+    },
+    items:[
+      { q:"Midpoint of (2, 6) and (8, 10)?", a:"(5, 8)",
+        wrong:["(10, 16)","(3, 2)","(6, 4)"],
+        why:"Average each coordinate: (2+8)/2 = 5 and (6+10)/2 = 8." },
+      { q:"Distance between (0, 0) and (6, 8)?", a:"10",
+        wrong:["14","√28","48"],
+        why:"√(6² + 8²) = √100 = 10. The classic 6-8-10 right triangle." },
+      { q:"Distance between (1, 2) and (4, 6)?", a:"5",
+        wrong:["7","√7","25"],
+        why:"x-gap 3, y-gap 4, so √(9 + 16) = √25 = 5. A 3-4-5 triangle." },
+      { q:"Midpoint of (−4, 5) and (2, −1)?", a:"(−1, 2)",
+        wrong:["(−3, 3)","(−6, 6)","(1, −2)"],
+        why:"(−4+2)/2 = −1 and (5+−1)/2 = 2. Negatives still just average." },
+      { q:"Midpoint of CD is M(−2, 1) and one endpoint is C(−5, 7). Find D.", a:"(1, −5)",
+        wrong:["(−8, 13)","(−3.5, 4)","(3, −6)"],
+        why:"Set −2 = (−5 + x₂)/2 → x₂ = 1, and 1 = (7 + y₂)/2 → y₂ = −5." },
+      { q:"The distance formula comes directly from...", a:"The Pythagorean theorem",
+        wrong:["The midpoint formula","The Ruler Postulate","The slope formula"],
+        why:"The x-gap and y-gap are legs of a right triangle and the distance is the hypotenuse." },
+      { q:"Two players stand at (−2, 4) and (6, 4). How far apart?", a:"8",
+        wrong:["4","√8","10"],
+        why:"Same y, so it is purely horizontal: |6 − (−2)| = 8. No formula needed." },
+      { q:"Midpoint on a number line of −3 and 10?", a:"3.5",
+        wrong:["7","6.5","−6.5"],
+        why:"Average them: (−3 + 10)/2 = 7/2 = 3.5." },
+      { q:"Which produces a point rather than a number?", a:"The midpoint formula",
+        wrong:["The distance formula","Both produce points","Neither produces a point"],
+        why:"Midpoint gives coordinates. Distance gives a single length." },
+      { flip:true, q:"Write both formulas for A(x₁,y₁) and B(x₂,y₂).",
+        a:"Midpoint: ( (x₁+x₂)/2 , (y₁+y₂)/2 )\n\nDistance: √( (x₂−x₁)² + (y₂−y₁)² )",
+        why:"Midpoint averages and adds. Distance subtracts and squares." }
+    ]},
+
+  { id:"gclock", name:"Clock Problems", sub:"Angle between the hands",
+    teach:{
+      idea:[
+        "A clock face is 360° split into 12 hours, so each hour mark is 30° apart and each minute mark is 6° apart.",
+        {f:"minute hand: 6° per minute"},
+        "The hour hand is the tricky part — it does not jump, it <b>creeps</b>. It covers 30° per hour, which works out to an extra half-degree for every minute that passes.",
+        {f:"hour hand: 30° × hours + 0.5° × minutes"},
+        "Find each hand's position measured clockwise from 12, subtract, and take the absolute value. If the result is over 180°, subtract it from 360° to get the acute angle."
+      ],
+      ex:{
+        q:"Kickoff is at 3:27. What acute angle is formed between the hour and minute hands?",
+        steps:[
+          "Minute hand: 6° × 27 = 162° from 12.",
+          "Hour hand: 30° × 3 = 90°, plus 0.5° × 27 = 13.5°, giving 103.5°.",
+          "Subtract: |162 − 103.5| = 58.5°.",
+          "It is already under 180°, so that is the acute angle."
+        ],
+        a:"58.5°. Forgetting the hour hand's 13.5° creep is the classic mistake — it would wrongly give 72°."
+      }
+    },
+    items:[
+      { q:"How many degrees does the minute hand move in one minute?", a:"6°",
+        wrong:["1°","30°","0.5°"],
+        why:"360° ÷ 60 minutes = 6° per minute." },
+      { q:"How many degrees apart are two adjacent hour marks?", a:"30°",
+        wrong:["12°","60°","6°"],
+        why:"360° ÷ 12 hours = 30°." },
+      { q:"How far does the hour hand move in one minute?", a:"0.5°",
+        wrong:["6°","1°","30°"],
+        why:"30° per hour ÷ 60 minutes = 0.5° per minute. This creep is what most people forget." },
+      { q:"Angle between the hands at exactly 3:00?", a:"90°",
+        wrong:["30°","60°","120°"],
+        why:"Three hour marks apart: 3 × 30° = 90°." },
+      { q:"Angle between the hands at exactly 6:00?", a:"180°",
+        wrong:["90°","150°","360°"],
+        why:"Six hour marks: 6 × 30° = 180°, a straight angle." },
+      { q:"Where is the minute hand at 40 minutes past, measured from 12?", a:"240°",
+        wrong:["40°","200°","120°"],
+        why:"6° × 40 = 240°." },
+      { q:"Where is the hour hand at 2:30, measured from 12?", a:"75°",
+        wrong:["60°","90°","65°"],
+        why:"30° × 2 = 60°, plus 0.5° × 30 = 15°, giving 75°. Halfway between 2 and 3." },
+      { q:"Second half kicks off at 4:20. Angle between the hands?", a:"10°",
+        wrong:["20°","0°","30°"],
+        why:"Minute: 6 × 20 = 120°. Hour: 120 + 10 = 130°. Difference |120 − 130| = 10°." },
+      { q:"If subtracting gives 260°, what is the acute angle between the hands?", a:"100°",
+        wrong:["260°","80°","180°"],
+        why:"Over 180° means you measured the long way around: 360 − 260 = 100°." },
+      { flip:true, q:"Give both hand-position formulas, measured clockwise from 12.",
+        a:"Minute hand = 6° × (minutes)\n\nHour hand = 30° × (hours) + 0.5° × (minutes)",
+        why:"Then subtract, take the absolute value, and if it exceeds 180° subtract from 360°." }
+    ]}
+  ]
+},
+
+/* ======================================================================
+   CHEMISTRY -- built from the actual Unit 1 study guide topic list,
+   plus Unit 2 (Matter) and Unit 3 (Elements, Atoms, Ions).
+   ====================================================================== */
+chem: {
+  name:"Chemistry", sub:"Units 1–3", color:"var(--chem)",
+  lessons:[
+
+  { id:"c1sci", name:"Unit 1: Scientific Method", sub:"Experimental design & variables",
+    items:[
+      { q:"The <em>independent</em> variable is the one that...", a:"You deliberately change",
+        wrong:["You measure as a result","Is held constant","Is the final conclusion"],
+        why:"You change the independent variable and measure the dependent one. Everything else is a control." },
+      { q:"The <em>dependent</em> variable is...", a:"What you measure as the outcome",
+        wrong:["What you change on purpose","Anything held constant","The hypothesis"],
+        why:"It <i>depends</i> on what you changed." },
+      { q:"Why keep control variables constant?", a:"So any change in the outcome can be attributed to the independent variable",
+        wrong:["To make the experiment faster","To avoid using math","Because the AP test requires it"],
+        why:"If two things change at once, you cannot tell which one caused the result." },
+      { q:"A good hypothesis must be...", a:"Testable and falsifiable",
+        wrong:["Proven true beforehand","A question","Always correct"],
+        why:"If no possible evidence could contradict it, it is not scientific." },
+      { q:"Science is best described as...", a:"A process for evaluating evidence",
+        wrong:["A fixed body of facts","A set of beliefs","A list of formulas"],
+        why:"Straight from the unit intro — science constantly re-evaluates current evidence rather than storing final answers." },
+      { q:"Repeating a measurement many times mainly reduces...", a:"Random error",
+        wrong:["Systematic error","Human curiosity","The need for a hypothesis"],
+        why:"Random error averages out with repetition. A miscalibrated instrument (systematic error) does not." },
+      { q:"A balance that reads 0.5 g too high on every measurement is an example of...", a:"Systematic error",
+        wrong:["Random error","Human error only","Good precision"],
+        why:"It biases every reading the same direction, so repeating will not fix it. Recalibrate instead." },
+      { q:"A conclusion should always be based on...", a:"The data collected",
+        wrong:["What you expected to happen","The most interesting result","The first trial only"],
+        why:"If the data contradicts the hypothesis, that is a valid and useful result." },
+      { flip:true, q:"Name the difference between accuracy and precision.",
+        a:"Accuracy = how close a measurement is to the true value.\n\nPrecision = how close repeated measurements are to each other.",
+        why:"You can be precisely wrong: tight grouping, but centered on the wrong value." }
+    ]},
+
+  { id:"c1meas", name:"Unit 1: Sig Figs & Scientific Notation", sub:"Counting, rounding, notation",
+    items:[
+      { q:"How many significant figures in <em>0.00420</em>?", a:"3",
+        wrong:["2","5","6"],
+        why:"Leading zeros never count. The 4, 2, and trailing 0 after a decimal do." },
+      { q:"How many significant figures in <em>1200</em> (no decimal point)?", a:"2",
+        wrong:["4","3","1"],
+        why:"Trailing zeros with no decimal point are ambiguous and treated as not significant. Writing 1.200 × 10³ makes 4 explicit." },
+      { q:"How many significant figures in <em>305.00</em>?", a:"5",
+        wrong:["3","4","2"],
+        why:"Captive zeros always count, and trailing zeros after a decimal point count." },
+      { q:"Multiplying: the answer keeps...", a:"The fewest significant figures of any factor",
+        wrong:["The fewest decimal places","The most significant figures","Always 3 sig figs"],
+        why:"Multiplication and division go by <b>sig figs</b>. Addition and subtraction go by <b>decimal places</b>." },
+      { q:"Adding: the answer keeps...", a:"The fewest decimal places",
+        wrong:["The fewest significant figures","The most decimal places","Always 2 decimals"],
+        why:"4.1 + 3.25 = 7.35, which rounds to 7.4 because 4.1 has only one decimal place." },
+      { q:"2.5 × 3.42 = ?", a:"8.6",
+        wrong:["8.55","8.550","9"],
+        why:"The exact product is 8.55, but 2.5 has only 2 sig figs, so round to 8.6." },
+      { q:"Write 0.00087 in scientific notation.", a:"8.7 × 10⁻⁴",
+        wrong:["8.7 × 10⁴","87 × 10⁻⁵","0.87 × 10⁻³"],
+        why:"One nonzero digit before the decimal. Moving right makes the exponent negative." },
+      { q:"Write 45,600 in scientific notation.", a:"4.56 × 10⁴",
+        wrong:["45.6 × 10³","4.56 × 10⁻⁴","456 × 10²"],
+        why:"Proper form has exactly one nonzero digit left of the decimal." },
+      { q:"A ruler is marked every 1 cm. To correct precision you record...", a:"One estimated digit past the smallest marking",
+        wrong:["Only whole centimeters","Three estimated digits","Whatever looks closest"],
+        why:"Always estimate one digit beyond the finest marking — that last digit is uncertain but still significant." },
+      { flip:true, q:"State both rounding rules.",
+        a:"Multiply / divide → match the fewest SIG FIGS.\n\nAdd / subtract → match the fewest DECIMAL PLACES.",
+        why:"Mixing these two up is the most common Unit 1 test mistake." }
+    ]},
+
+  { id:"c1conv", name:"Unit 1: Conversions, Temperature & Density", sub:"Dimensional analysis",
+    items:[
+      { q:"In dimensional analysis, a conversion factor is arranged so that...", a:"The unwanted unit cancels",
+        wrong:["The numbers get smaller","You always multiply","The answer is a whole number"],
+        why:"Put the unit you want to cancel in the denominator so it divides out." },
+      { q:"1 km equals how many meters?", a:"1000 m",
+        wrong:["100 m","10 m","10,000 m"],
+        why:"Kilo means one thousand." },
+      { q:"1 m equals how many centimeters?", a:"100 cm",
+        wrong:["10 cm","1000 cm","0.01 cm"],
+        why:"Centi means one hundredth, so 100 of them make a meter." },
+      { q:"1 mL is equivalent to...", a:"1 cm³",
+        wrong:["1 L","1 m³","10 cm³"],
+        why:"A milliliter and a cubic centimeter are the same volume — heavily used in density problems." },
+      { q:"Convert 25°C to Kelvin.", a:"298 K",
+        wrong:["248 K","25 K","273 K"],
+        why:"K = °C + 273.15, so 25 + 273 = 298." },
+      { q:"Convert 300 K to Celsius.", a:"27°C",
+        wrong:["573°C","−27°C","300°C"],
+        why:"°C = K − 273.15, so 300 − 273 = 27." },
+      { q:"Absolute zero is...", a:"0 K, or −273.15°C",
+        wrong:["0°C","−100°C","273 K"],
+        why:"The Kelvin scale starts at absolute zero, which is why there are no negative Kelvin values." },
+      { q:"The density formula is...", a:"D = m / V",
+        wrong:["D = V / m","D = m × V","D = m + V"],
+        why:"Mass over volume. Rearranged: m = D × V and V = m / D." },
+      { q:"A sample has mass 48 g and volume 12 mL. Its density is...", a:"4.0 g/mL",
+        wrong:["0.25 g/mL","576 g/mL","36 g/mL"],
+        why:"48 ÷ 12 = 4.0 g/mL." },
+      { q:"An object with density 0.8 g/mL placed in water (1.0 g/mL) will...", a:"Float",
+        wrong:["Sink","Dissolve","Stay suspended exactly"],
+        why:"Less dense than the fluid means it floats." },
+      { flip:true, q:"Convert 2.5 kg to grams, showing the setup.",
+        a:"2.5 kg × (1000 g / 1 kg) = 2500 g",
+        why:"The kg units cancel diagonally, leaving grams." }
+    ]},
+
+  { id:"c2matter", name:"Unit 2: Matter", sub:"Elements, compounds, phases",
+    items:[
+      { q:"Matter is defined as anything that...", a:"Has mass and takes up space",
+        wrong:["Can be seen","Is solid","Contains carbon"],
+        why:"Straight from the unit opener — mass plus volume." },
+      { q:"An element is a sample of matter containing...", a:"Only one type of atom",
+        wrong:["Two or more types of atoms","Only molecules","Only ions"],
+        why:"One atom type. Two or more different types bonded together makes a compound." },
+      { q:"<em>CO</em> and <em>Co</em> mean different things because...", a:"CO is carbon + oxygen; Co is the element cobalt",
+        wrong:["They are the same thing","CO is a typo","Capitalization does not matter"],
+        why:"First letter capital, second lowercase. That rule is what keeps formulas readable." },
+      { q:"Which of these is a diatomic element?", a:"O₂",
+        wrong:["Ne","Fe","CO₂"],
+        why:"The diatomics are H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂ — they travel in pairs in their standard form." },
+      { q:"Which is a compound?", a:"H₂O",
+        wrong:["O₂","Fe","Ne"],
+        why:"A compound contains more than one <i>type</i> of element. O₂ is two atoms but only one element." },
+      { q:"In a solid, particles are...", a:"In fixed positions, vibrating in place",
+        wrong:["Moving freely past each other","Far apart and fast","Completely motionless"],
+        why:"Fixed positions give definite shape and volume. They still vibrate — nothing is truly motionless." },
+      { q:"A liquid has...", a:"Definite volume, but takes the shape of its container",
+        wrong:["Definite shape and volume","Neither definite shape nor volume","Definite shape only"],
+        why:"Particles touch but slide past one another." },
+      { q:"Which substance is unusual because its solid is <em>less</em> dense than its liquid?", a:"Water",
+        wrong:["Iron","Carbon dioxide","Sodium chloride"],
+        why:"Ice floats. Nearly every other substance is densest as a solid." },
+      { q:"How many atoms total are in Ca₃(PO₄)₂?", a:"13",
+        wrong:["9","11","7"],
+        why:"3 Ca + 2×(1 P + 4 O) = 3 + 2 + 8 = 13. The subscript outside the parentheses multiplies everything inside." },
+      { q:"A particle diagram showing two different colored spheres bonded in pairs represents...", a:"A compound",
+        wrong:["An element","A diatomic element","A mixture of elements"],
+        why:"Different colors mean different elements, and bonded means a compound." },
+      { flip:true, q:"List the seven diatomic elements.",
+        a:"H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂",
+        why:"They form a 7 shape on the periodic table starting at nitrogen, plus hydrogen." }
+    ]},
+
+  { id:"c3atoms", name:"Unit 3: Elements, Atoms & Ions", sub:"Subatomic particles, isotopes, ions",
+    items:[
+      { q:"Which particle determines what element an atom is?", a:"The proton",
+        wrong:["The neutron","The electron","The nucleus size"],
+        why:"Proton count is the atomic number. Change it and you have a different element entirely." },
+      { q:"Charge and location of a neutron?", a:"Neutral, in the nucleus",
+        wrong:["Negative, in the nucleus","Neutral, in orbitals","Positive, in orbitals"],
+        why:"Protons and neutrons sit in the nucleus. Electrons occupy orbitals around it." },
+      { q:"Isotopes of the same element differ in...", a:"Number of neutrons",
+        wrong:["Number of protons","Number of electrons","Atomic number"],
+        why:"Same protons, different neutrons, therefore different mass number." },
+      { q:"An atom that gains an electron becomes...", a:"A negative ion (anion)",
+        wrong:["A positive ion (cation)","A different element","An isotope"],
+        why:"Electrons are negative, so gaining one makes the overall charge negative." },
+      { q:"An atom that loses an electron becomes...", a:"A positive ion (cation)",
+        wrong:["A negative ion (anion)","An isotope","A neutron"],
+        why:"Losing negative charge leaves a net positive. Metals typically do this." },
+      { q:"A neutral atom has 11 protons. How many electrons?", a:"11",
+        wrong:["10","12","22"],
+        why:"Neutral means the charges balance exactly." },
+      { q:"Na⁺ has 11 protons. How many electrons?", a:"10",
+        wrong:["11","12","1"],
+        why:"The + charge means one electron was lost: 11 − 1 = 10." },
+      { q:"Mass number equals...", a:"Protons + neutrons",
+        wrong:["Protons + electrons","Protons only","Neutrons only"],
+        why:"Electrons are far too light to matter for mass number." },
+      { q:"Carbon-14 has 6 protons. How many neutrons?", a:"8",
+        wrong:["6","14","20"],
+        why:"Mass number 14 minus 6 protons = 8 neutrons." },
+      { q:"Why is C-14 useful for dating once-living material?", a:"It decays at a very consistent rate",
+        wrong:["It never decays","It is the most common carbon isotope","It only forms in fossils"],
+        why:"A steady decay rate lets the remaining percentage act as a clock." },
+      { flip:true, q:"Give the charge, mass, and location of all three subatomic particles.",
+        a:"Proton: +1, mass 1, nucleus.\nNeutron: 0, mass 1, nucleus.\nElectron: −1, mass ~0, orbitals.",
+        why:"Protons define the element, neutrons the isotope, electrons the charge and bonding." }
+    ]}
+  ]
+},
+
+/* ======================================================================
+   SPANISH -- Español 3, Senderos Level 3.
+   Semester-exam lessons (2026-12-11) come first, built from the
+   Semester Exam Study Guide (Senderos 3, Lección 4 "La naturaleza" +
+   past-tense and pronoun review), ending with a writing-practice lesson.
+   The mid-term lessons below them are built from class handouts:
+   (2026-10-12)
+     "La tortuga gigante - Sesión 2" (Quiroga, Cuentos de la selva)
+     "Repaso - El Subjuntivo / Verbos de influencia"
+   Extra weight on the spots the graded handouts showed as shaky:
+   tú subjunctive endings (-as/-es, not -os), spelling changes
+   (saques, juegues), and which character each le / la points to.
+   The last four lessons are general Level 3 grammar.
+   ====================================================================== */
+spanish: {
+  name:"Spanish", sub:"Español 3 — Senderos Level 3", color:"var(--spanish)",
+  lessons:[
+
+  /* ---------- SEMESTER EXAM (study guide, 2026-12-11) ---------- */
+
+  { id:"sp-sem-test", name:"Semester Exam Practice Test", sub:"20-question rounds from the whole study guide", round:20,
+    items:[
+      { q:"\"Ayer yo ___ (llegar) tarde a clase.\"", a:"llegué",
+        wrong:["llegé","llegó","llegaba"],
+        why:"-gar → <b>gu</b> in the yo preterite: lle<b>gu</b>é." },
+      { q:"\"Ellos ___ (traer) la comida al picnic.\"", a:"trajeron",
+        wrong:["trajieron","traieron","traían"],
+        why:"J-stem verbs drop the i: traj<b>eron</b>, dij<b>eron</b>." },
+      { q:"\"Tú ___ (poner) la basura en el reciclaje.\"", a:"pusiste",
+        wrong:["poniste","pusistes","ponías"],
+        why:"U-stem: poner → pus-. Tú ends in -iste, never -istes." },
+      { q:"\"Mi hermano ___ (hacer) una caminata por el sendero.\"", a:"hizo",
+        wrong:["hico","hació","hacía"],
+        why:"I-stem: hic- → <b>hiz</b>o (c → z to keep the sound)." },
+      { q:"\"Nosotros ___ (dormir) en el bosque.\"", a:"dormimos",
+        wrong:["durmimos","dormemos","durmieron"],
+        why:"-ir stem change (o → u) only hits él/ella and ellos: durmió, durmieron." },
+      { q:"\"Cuando era niño, siempre ___ (ir) al río.\"", a:"iba",
+        wrong:["fui","fue","iría"],
+        why:"\"Siempre\" in childhood = habit → imperfect. Ir: iba, ibas, iba, íbamos, iban." },
+      { q:"\"___ (hacer) sol cuando empezó la tormenta.\"", a:"Hacía",
+        wrong:["Hizo","Hace","Haga"],
+        why:"Weather as background → imperfect. The interrupting event (empezó) → preterite." },
+      { q:"\"Compré <u>las latas</u>.\" Replace the underlined part.", a:"Las compré",
+        wrong:["Les compré","Los compré","Se compré"],
+        why:"Bought what? → las latas, feminine plural direct object → las." },
+      { q:"\"Le presté <u>la bicicleta</u> a Ana.\" Replace both objects.", a:"Se la presté",
+        wrong:["Le la presté","La le presté","Se le presté"],
+        why:"From the study guide. Indirect first, le → se, then la." },
+      { q:"\"Nos comimos <u>el pastel</u>.\" Replace the underlined part.", a:"Nos lo comimos",
+        wrong:["Nos la comimos","Lo nos comimos","Se lo comimos"],
+        why:"From the study guide. Nos stays nos and goes first; el pastel → lo." },
+      { q:"\"Espero que ustedes ___ (reciclar) más.\"", a:"reciclen",
+        wrong:["reciclan","recicláis","reciclar"],
+        why:"Hope + new subject → subjunctive. -ar → -en." },
+      { q:"\"Me alegro de que tú ___ (proteger) los animales.\"", a:"protejas",
+        wrong:["protegas","proteges","proteger"],
+        why:"Emotion + new subject → subjunctive. Yo protejo → protej- → protej<b>as</b>." },
+      { q:"\"Es una lástima que los ríos ___ contaminados.\"", a:"estén",
+        wrong:["están","sean","estan"],
+        why:"Emotion (es una lástima) → subjunctive. Condition → estar → <b>estén</b> (accent)." },
+      { q:"\"Dudo que el gobierno ___ (resolver) el problema.\"", a:"resuelva",
+        wrong:["resuelve","resolva","resolverá"],
+        why:"Doubt → subjunctive. Resuelvo → resuelv- → resuelv<b>a</b>." },
+      { q:"\"Estoy seguro de que la energía solar ___ (ser) buena.\"", a:"es",
+        wrong:["sea","fuera","esté"],
+        why:"Certainty → indicative. Only doubt, disbelief and denial take the subjunctive." },
+      { q:"\"No es verdad que los ecologistas ___ (exagerar).\"", a:"exageren",
+        wrong:["exageran","exageraron","exagerar"],
+        why:"Denial (no es verdad) → subjunctive." },
+      { q:"\"Vamos a salir antes de que ___ (llover).\"", a:"llueva",
+        wrong:["llueve","llovió","llover"],
+        why:"<b>Antes de que</b> always takes the subjunctive." },
+      { q:"\"Recogemos la basura para que el parque ___ limpio.\"", a:"esté",
+        wrong:["está","estar","es"],
+        why:"<b>Para que</b> always takes the subjunctive." },
+      { q:"\"Voy a llamarte tan pronto como ___ (llegar) a casa.\"", a:"llegue",
+        wrong:["llego","llegué","llega"],
+        why:"Time conjunction + future (hasn't happened yet) → subjunctive." },
+      { q:"\"Siempre reciclo cuando ___ (terminar) un refresco.\"", a:"termino",
+        wrong:["termine","terminé","terminara"],
+        why:"\"Siempre\" = habit → <b>indicative</b> after cuando. Subjunctive only for things still pending." },
+      { q:"<em>la deforestación</em> means…", a:"deforestation",
+        wrong:["pollution","global warming","extinction"],
+        why:"Cutting down forests (bosques, selvas)." },
+      { q:"<em>el calentamiento global</em> means…", a:"global warming",
+        wrong:["acid rain","the ozone layer","solar energy"],
+        why:"Calentar = to heat up." },
+      { q:"<em>evitar</em> means…", a:"to avoid",
+        wrong:["to recycle","to protect","to develop"],
+        why:"\"Hay que evitar la contaminación.\"" },
+      { q:"<em>la ballena</em> means…", a:"whale",
+        wrong:["sea turtle","fish","bird"],
+        why:"\"Las ballenas están en peligro de extinción.\"" },
+      { q:"Which sentence has a correct double object pronoun?", a:"El guía nos lo explicó",
+        wrong:["El guía lo nos explicó","El guía le lo explicó","El guía nos le explicó"],
+        why:"Indirect (nos) before direct (lo)." },
+      { flip:true, q:"Writing task checklist: what does your nature-conservation text need?",
+        a:"• Preterite (finished events)\n• Imperfect (background, habits)\n• A direct and an indirect object pronoun\n• A double object pronoun (se lo / nos la…)\n• Subjunctive with influence, emotion, doubt, and a conjunction\n• Vocabulary from La naturaleza",
+        why:"The teacher said to use <b>each</b> grammar structure on the study guide. Tick them off as you write." }
+    ]},
+
+  { id:"sp-pret", name:"Pretérito: Formas", sub:"Regular, irregular, u / j / i stems",
+    teach:{
+      idea:[
+        "The preterite tells about <b>completed</b> past actions: ayer, anoche, el año pasado, una vez.",
+        {f:"-ar → é, aste, ó, amos, aron      -er / -ir → í, iste, ió, imos, ieron"},
+        "Spelling changes in the <b>yo</b> form only: -car → <b>qué</b> (busqué), -gar → <b>gué</b> (llegué), -zar → <b>cé</b> (empecé). Leer, creer, oír use <b>y</b> in él/ellos: leyó, leyeron.",
+        "<b>Irregular stems</b> share one set of endings, with <b>no accents</b>: -e, -iste, -o, -imos, -ieron.",
+        {f:"U-stem: estar estuv- · tener tuv- · poder pud- · poner pus- · saber sup- · andar anduv-"},
+        {f:"I-stem: hacer hic- (hizo) · querer quis- · venir vin-"},
+        {f:"J-stem: decir dij- · traer traj- · conducir conduj- → ellos -eron, not -ieron"},
+        "Ser and ir share the same forms: <b>fui, fuiste, fue, fuimos, fueron</b>. Dar uses -er endings with no accents: di, diste, dio.",
+        "<b>-ir stem-changers</b> change only in él/ellos: pedir → pidió, pidieron · dormir → durmió, durmieron."
+      ],
+      ex:{
+        q:"Conjugate TRAER in the preterite.",
+        steps:[
+          "Traer is a <b>j-stem</b> verb: traj-.",
+          "Add the irregular endings with no accents: -e, -iste, -o, -imos.",
+          "J-stems drop the i in ellos: -eron."
+        ],
+        a:"traje, trajiste, trajo, trajimos, trajeron"
+      }
+    },
+    items:[
+      { q:"HABLAR — él", a:"habló",
+        wrong:["hablo","hablé","hablaba"],
+        why:"The accent matters: <b>habló</b> (he spoke) vs <i>hablo</i> (I speak)." },
+      { q:"COMER — ellos", a:"comieron",
+        wrong:["comaron","comían","comieran"],
+        why:"-er/-ir ellos → -ieron." },
+      { q:"BUSCAR — yo", a:"busqué",
+        wrong:["buscé","busque","buscó"],
+        why:"-car → <b>qu</b> before é: bus<b>qu</b>é." },
+      { q:"EMPEZAR — yo", a:"empecé",
+        wrong:["empezé","empiecé","empezó"],
+        why:"-zar → <b>c</b> before é. No stem change in the preterite for -ar verbs." },
+      { q:"LEER — ellos", a:"leyeron",
+        wrong:["leieron","lieron","leeron"],
+        why:"An i between two vowels becomes <b>y</b>: leyó, leyeron. Same for creer, oír, construir." },
+      { q:"ESTAR — yo", a:"estuve",
+        wrong:["estuví","esté","estaba"],
+        why:"U-stem estuv- + e. Irregular stems never take accents." },
+      { q:"TENER — nosotros", a:"tuvimos",
+        wrong:["tenimos","tuvemos","teníamos"],
+        why:"U-stem tuv- + imos." },
+      { q:"PODER — ellos", a:"pudieron",
+        wrong:["podieron","pudaron","pudiaron"],
+        why:"U-stem pud- + ieron." },
+      { q:"SABER — yo", a:"supe",
+        wrong:["sabí","sepe","supí"],
+        why:"U-stem sup- + e. In the preterite, saber often means \"found out.\"" },
+      { q:"HACER — él / ella", a:"hizo",
+        wrong:["hico","hació","hizó"],
+        why:"I-stem hic-, but c → z before o: <b>hizo</b>." },
+      { q:"QUERER — tú", a:"quisiste",
+        wrong:["queriste","quisistes","quisites"],
+        why:"I-stem quis- + iste." },
+      { q:"VENIR — ellos", a:"vinieron",
+        wrong:["venieron","vinaron","vineron"],
+        why:"I-stem vin- + ieron." },
+      { q:"DECIR — ellos", a:"dijeron",
+        wrong:["dijieron","decieron","dicieron"],
+        why:"J-stem: the i disappears after j → dij<b>eron</b>." },
+      { q:"CONDUCIR — yo", a:"conduje",
+        wrong:["conducí","condujé","conduci"],
+        why:"J-stem conduj- + e. Same pattern for traducir and producir." },
+      { q:"IR — nosotros", a:"fuimos",
+        wrong:["íbamos","fumos","fimos"],
+        why:"Ir and ser share fui, fuiste, fue, fuimos, fueron." },
+      { q:"DAR — yo", a:"di",
+        wrong:["dí","dé","daba"],
+        why:"Dar takes -er endings, no accents: di, diste, dio, dimos, dieron." },
+      { q:"PEDIR — él", a:"pidió",
+        wrong:["pedió","pidío","pidó"],
+        why:"-ir stem change e → i, only in él/ellos." },
+      { q:"DORMIR — ellos", a:"durmieron",
+        wrong:["dormieron","duermieron","dormían"],
+        why:"-ir stem change o → u, only in él/ellos." },
+      { q:"Which group is the <b>u-stem</b> group?", a:"estar, tener, poder, poner, saber",
+        wrong:["hacer, querer, venir","decir, traer, conducir","pedir, dormir, servir"],
+        why:"i-stem: hacer, querer, venir. j-stem: decir, traer, conducir." },
+      { flip:true, q:"Give the stem: estar · tener · poder · poner · saber · andar · hacer · querer · venir · decir · traer · conducir",
+        a:"u: estuv · tuv · pud · pus · sup · anduv\ni: hic (hizo) · quis · vin\nj: dij · traj · conduj",
+        why:"All share the endings -e, -iste, -o, -imos, -ieron (j-stems: -eron)." },
+      { flip:true, q:"Conjugate TENER in the preterite (yo, tú, él, nosotros, ellos).",
+        a:"tuve · tuviste · tuvo · tuvimos · tuvieron" }
+    ]},
+
+  { id:"sp-imp", name:"Imperfecto y Pretérito", sub:"Background vs completed actions",
+    teach:{
+      idea:[
+        "The imperfect is the <b>background</b>: habits, descriptions, time, age, weather, feelings. It is the video running; the preterite is the snapshot.",
+        {f:"-ar → aba, abas, aba, ábamos, aban      -er / -ir → ía, ías, ía, íamos, ían"},
+        "Only three irregulars: <b>ser</b> (era), <b>ir</b> (iba), <b>ver</b> (veía).",
+        "Imperfect signals: siempre, todos los días, a menudo, mientras, de niño, cuando era joven.",
+        "Preterite signals: ayer, anoche, una vez, de repente, el lunes pasado.",
+        "Both in one sentence: the imperfect sets the scene, the preterite interrupts it.",
+        {f:"Caminábamos por el bosque cuando vimos un oso."}
+      ],
+      ex:{
+        q:"\"Cuando yo ___ (ser) niño, mi familia ___ (ir) al lago todos los veranos. Un verano ___ (ver) una ballena.\"",
+        steps:[
+          "Age/childhood description → imperfect: <b>era</b>.",
+          "\"Todos los veranos\" is a habit → imperfect: <b>iba</b>.",
+          "\"Un verano\" is one specific event → preterite: <b>vi</b>."
+        ],
+        a:"era · iba · vi"
+      }
+    },
+    items:[
+      { q:"CAMINAR — nosotros (imperfect)", a:"caminábamos",
+        wrong:["caminabamos","caminamos","caminíamos"],
+        why:"-ar nosotros carries the accent: camin<b>á</b>bamos." },
+      { q:"VIVIR — ellos (imperfect)", a:"vivían",
+        wrong:["vivaban","vivieron","viven"],
+        why:"-ir → -ían." },
+      { q:"SER — yo (imperfect)", a:"era",
+        wrong:["fui","sería","soy"],
+        why:"era, eras, era, éramos, eran." },
+      { q:"IR — nosotros (imperfect)", a:"íbamos",
+        wrong:["ibamos","fuimos","iríamos"],
+        why:"iba, ibas, iba, <b>íbamos</b>, iban." },
+      { q:"VER — tú (imperfect)", a:"veías",
+        wrong:["vías","viste","veas"],
+        why:"Ver keeps the e: veía, veías, veía, veíamos, veían." },
+      { q:"\"Todos los días nosotros ___ (nadar) en el lago.\"", a:"nadábamos",
+        wrong:["nadamos","nademos","nadaríamos"],
+        why:"\"Todos los días\" = habit → imperfect." },
+      { q:"\"Ayer nosotros ___ (nadar) en el lago.\"", a:"nadamos",
+        wrong:["nadábamos","nademos","nadaremos"],
+        why:"\"Ayer\" = one finished event → preterite. (Nadamos is both present and preterite; context decides.)" },
+      { q:"\"___ las ocho de la noche cuando vimos las estrellas.\"", a:"Eran",
+        wrong:["Fueron","Son","Fue"],
+        why:"Telling time in the past → always imperfect." },
+      { q:"\"Mientras yo ___ (leer), mi hermano jugaba.\"", a:"leía",
+        wrong:["leí","leyó","leo"],
+        why:"<b>Mientras</b> + two ongoing actions → both imperfect." },
+      { q:"\"Dormía cuando el volcán ___ (hacer) erupción.\"", a:"hizo",
+        wrong:["hacía","hace","haga"],
+        why:"The interrupting event → preterite." },
+      { q:"\"De niño, Pablo ___ (tener) miedo de los perros.\"", a:"tenía",
+        wrong:["tuvo","tiene","tenga"],
+        why:"An ongoing feeling in the past → imperfect." },
+      { q:"\"De repente ___ (empezar) a llover.\"", a:"empezó",
+        wrong:["empezaba","empieza","empiece"],
+        why:"\"De repente\" (suddenly) signals a single event → preterite." },
+      { flip:true, q:"Translate: \"The sky was blue and the birds were singing when the fire started.\"",
+        a:"El cielo era azul y los pájaros cantaban cuando empezó el incendio.",
+        why:"Two background descriptions (imperfect) + one interrupting event (preterite)." },
+      { flip:true, q:"Name four uses of the imperfect and three of the preterite.",
+        a:"Imperfect: habits · descriptions · time and age · weather · feelings · ongoing actions\n\nPreterite: completed actions · actions at a specific time · interruptions · a series of events",
+        why:"The writing task will probably mix both. Use the imperfect for the scene, the preterite for what happened." }
+    ]},
+
+  { id:"sp-pron-dbl", name:"Pronombres: Repaso", sub:"Direct, indirect & double object",
+    teach:{
+      idea:[
+        {f:"Direct: me · te · lo/la · nos · los/las      Indirect: me · te · le · nos · les"},
+        "<b>Direct</b> answers \"verb what?\" or \"verb whom?\". <b>Indirect</b> answers \"to whom?\" or \"for whom?\".",
+        "Both together: <b>indirect first</b>, then direct. Le/les turn into <b>se</b> before lo/la/los/las.",
+        {f:"Le presté la bicicleta → Se la presté"},
+        {f:"Nos comimos el pastel → Nos lo comimos"},
+        "Pronouns go <b>before</b> a conjugated verb, or attach to the end of an infinitive or -ndo form (add an accent): voy a dár<b>se</b>lo, estoy explicándo<b>te</b>la."
+      ],
+      ex:{
+        q:"\"El guía les mostró las ballenas a los turistas.\" Replace both objects.",
+        steps:[
+          "Direct (showed what?): las ballenas → <b>las</b>.",
+          "Indirect (to whom?): a los turistas → <b>les</b>.",
+          "Indirect first: les las → les becomes <b>se</b>."
+        ],
+        a:"El guía se las mostró."
+      }
+    },
+    items:[
+      { q:"\"Protegemos <u>los árboles</u>.\"", a:"Los protegemos",
+        wrong:["Les protegemos","Las protegemos","Se protegemos"],
+        why:"Protect what? → los árboles, masculine plural → los." },
+      { q:"\"Mi madre <u>me</u> compró una planta.\" Me is…", a:"indirect — for me",
+        wrong:["direct — she bought me","the subject","reflexive"],
+        why:"She bought <i>a plant</i> (direct) <i>for me</i> (indirect)." },
+      { q:"\"Escribí una carta <u>al gobierno</u>.\" Use a pronoun for al gobierno.", a:"Le escribí una carta",
+        wrong:["Lo escribí una carta","La escribí una carta","Se escribí una carta"],
+        why:"To whom? → al gobierno → indirect → le." },
+      { q:"\"Le presté la bicicleta.\" Replace both objects.", a:"Se la presté",
+        wrong:["Le la presté","Se lo presté","La se presté"],
+        why:"Study guide example. Bicicleta is feminine → la. Le → se." },
+      { q:"\"Nos comimos las galletas.\" Replace both.", a:"Nos las comimos",
+        wrong:["Nos los comimos","Se las comimos","Las nos comimos"],
+        why:"Galletas → las. Nos never changes to se." },
+      { q:"\"Te di los envases.\" Replace both.", a:"Te los di",
+        wrong:["Se los di","Los te di","Te les di"],
+        why:"Only le/les change to se. Te stays te." },
+      { q:"\"Les expliqué el problema a mis amigos.\" Replace both.", a:"Se lo expliqué",
+        wrong:["Les lo expliqué","Se los expliqué","Lo les expliqué"],
+        why:"El problema → lo (singular). Les → se." },
+      { q:"\"Voy a dar<u>le</u> <u>la lata</u>.\" Attach both to the infinitive.", a:"Voy a dársela",
+        wrong:["Voy a dárlela","Voy a darsela","Voy a dársele"],
+        why:"Le → se, then la. Add an accent to keep the stress on dar: <b>dár</b>sela." },
+      { q:"Where can pronouns NOT go?", a:"Between the two verbs as a separate word: \"voy lo a hacer\"",
+        wrong:["Before the conjugated verb: \"lo voy a hacer\"","Attached to the infinitive: \"voy a hacerlo\"","Attached to the -ndo form: \"estoy haciéndolo\""],
+        why:"Before the conjugated verb, or attached to the end. Never floating in between." },
+      { flip:true, q:"Rewrite with pronouns: \"Mi papá le regaló un árbol a mi mamá.\"",
+        a:"Mi papá se lo regaló.",
+        why:"Un árbol → lo. A mi mamá → le → se." }
+    ]},
+
+  { id:"sp-subj-emo", name:"Subjuntivo: Emoción", sub:"Me alegro de que… · Es una lástima que…",
+    teach:{
+      idea:[
+        "When one person has a <b>feeling</b> about what someone else does, the second verb goes into the subjunctive.",
+        {f:"Subject 1 + emotion + QUE + subject 2 + subjunctive"},
+        "Emotion verbs: alegrarse (de), esperar, sentir, temer, tener miedo (de), sorprender, molestar, gustar, encantar, preocupar.",
+        "Impersonal emotions: es una lástima que, es terrible que, es ridículo que, es extraño que, es triste que, es bueno/malo que. <b>Ojalá (que)</b> always takes the subjunctive.",
+        "<b>Same subject → infinitive</b>, no que: Me alegro de <i>estar</i> aquí. / Me alegro de que <i>tú estés</i> aquí."
+      ],
+      ex:{
+        q:"Yo / temer : las ballenas / extinguirse",
+        steps:[
+          "Conjugate the emotion verb: yo <b>temo</b>.",
+          "Different subject (las ballenas) → <b>que</b> + subjunctive.",
+          "Extinguirse → yo extingo → exting- → ellas <b>se extingan</b>."
+        ],
+        a:"Temo que las ballenas se extingan."
+      }
+    },
+    items:[
+      { q:"\"Me alegro de que tú ___ (reciclar).\"", a:"recicles",
+        wrong:["reciclas","reciclos","reciclar"],
+        why:"Emotion + new subject. -ar → -es. Never -os." },
+      { q:"\"Es una lástima que la gente ___ (destruir) la selva.\"", a:"destruya",
+        wrong:["destruye","destrua","destruyó"],
+        why:"Destruyo → destruy- → destruy<b>a</b>." },
+      { q:"\"Temo que el río ___ (estar) contaminado.\"", a:"esté",
+        wrong:["está","este","sea"],
+        why:"Temer = emotion. Estar → <b>esté</b>, with the accent." },
+      { q:"\"Me molesta que ustedes no ___ (cuidar) el parque.\"", a:"cuiden",
+        wrong:["cuidan","cuidar","cuidaron"],
+        why:"Molestar works like gustar, and still triggers the subjunctive for someone else's action." },
+      { q:"\"Ojalá que ___ (haber) menos contaminación.\"", a:"haya",
+        wrong:["hay","hubo","haiga"],
+        why:"Haber is one of DISHES: <b>haya</b>. \"Haiga\" is a common mistake." },
+      { q:"\"Es terrible que tantos animales ___ en peligro.\"", a:"estén",
+        wrong:["están","sean","estuvieron"],
+        why:"Impersonal emotion → subjunctive." },
+      { q:"\"Siento que tú no ___ (poder) venir a la excursión.\"", a:"puedas",
+        wrong:["puedes","podas","pudiste"],
+        why:"Puedo → pued- → pued<b>as</b>." },
+      { q:"\"Espero ___ (ver) un volcán.\" (yo hope, yo see)", a:"ver",
+        wrong:["que vea","que veo","vea"],
+        why:"Same subject → infinitive. No que, no subjunctive." },
+      { q:"\"Mis padres se sorprenden de que yo ___ (saber) tanto de ecología.\"", a:"sepa",
+        wrong:["sé","saba","sabe"],
+        why:"Saber → <b>sepa</b> (DISHES)." },
+      { q:"\"Es ridículo que el gobierno no ___ (hacer) nada.\"", a:"haga",
+        wrong:["hace","hacía","hiciera"],
+        why:"Hago → hag- → hag<b>a</b>." },
+      { q:"Which sentence is correct?", a:"Nos alegramos de que el lago esté limpio",
+        wrong:["Nos alegramos de que el lago está limpio","Nos alegramos que el lago estar limpio","Nos alegramos de el lago esté limpio"],
+        why:"Alegrarse <b>de que</b> + subjunctive." },
+      { flip:true, q:"List six expressions of emotion that trigger the subjunctive.",
+        a:"alegrarse de · esperar · sentir · temer · tener miedo de · sorprender · molestar · es una lástima · es terrible · es ridículo · ojalá",
+        why:"Any six." }
+    ]},
+
+  { id:"sp-subj-duda", name:"Subjuntivo: Duda y negación", sub:"Dudo que… · No creo que…",
+    teach:{
+      idea:[
+        "<b>Doubt, disbelief and denial</b> trigger the subjunctive: the speaker is saying it is <i>not</i> a fact.",
+        {f:"dudar · negar · no creer · no pensar · no estar seguro · no es cierto · no es verdad · es imposible · es improbable · es posible · quizás · tal vez"},
+        "<b>Certainty keeps the indicative</b>: creer, pensar, estar seguro, no dudar, no negar, es cierto, es verdad, es obvio, es evidente, no cabe duda.",
+        "Watch the <b>no</b>: \"Creo que es\" (indicative) but \"No creo que sea\" (subjunctive). \"Dudo que sea\" (subjunctive) but \"No dudo que es\" (indicative).",
+        "Unlike influence and emotion, <b>es posible / es imposible / dudar</b> take the subjunctive even when the subject doesn't change: Dudo que yo pueda ir."
+      ],
+      ex:{
+        q:"\"No creo que el reciclaje ___ (resolver) el problema, pero creo que ___ (ayudar).\"",
+        steps:[
+          "\"No creo\" = disbelief → subjunctive: resuelvo → <b>resuelva</b>.",
+          "\"Creo\" = belief → indicative: <b>ayuda</b>."
+        ],
+        a:"resuelva · ayuda"
+      }
+    },
+    items:[
+      { q:"\"Dudo que el agua ___ (ser) pura.\"", a:"sea",
+        wrong:["es","está","fue"],
+        why:"Dudar → subjunctive. Ser → sea." },
+      { q:"\"No dudo que el agua ___ (ser) pura.\"", a:"es",
+        wrong:["sea","esté","fuera"],
+        why:"\"I don't doubt\" = I'm sure → indicative." },
+      { q:"\"Creo que la energía solar ___ (ser) el futuro.\"", a:"es",
+        wrong:["sea","esté","fue"],
+        why:"Belief (affirmative creer) → indicative." },
+      { q:"\"No creo que la energía nuclear ___ (ser) segura.\"", a:"sea",
+        wrong:["es","está","era"],
+        why:"Disbelief (no creer) → subjunctive." },
+      { q:"\"Es imposible que nosotros ___ (salvar) todos los bosques.\"", a:"salvemos",
+        wrong:["salvamos","salvar","salvaremos"],
+        why:"Es imposible → subjunctive. -ar → -emos." },
+      { q:"\"Es verdad que los océanos ___ contaminados.\"", a:"están",
+        wrong:["estén","sean","estuvieran"],
+        why:"Es verdad = certainty → indicative." },
+      { q:"\"No es verdad que los osos ___ (vivir) en el desierto.\"", a:"vivan",
+        wrong:["viven","vivían","vivir"],
+        why:"Denial → subjunctive." },
+      { q:"\"El gobierno niega que ___ (haber) un problema.\"", a:"haya",
+        wrong:["hay","hubo","haiga"],
+        why:"Negar = denial → subjunctive. Haber → haya." },
+      { q:"\"Estamos seguros de que ellos ___ (venir).\"", a:"vienen",
+        wrong:["vengan","vinieran","vengamos"],
+        why:"Estar seguro = certainty → indicative." },
+      { q:"\"Tal vez ___ (llover) mañana.\"", a:"llueva",
+        wrong:["lluevo","llovía","llover"],
+        why:"Tal vez / quizás express doubt → usually subjunctive." },
+      { q:"Which expression takes the <b>indicative</b>?", a:"No cabe duda de que…",
+        wrong:["Es improbable que…","No estoy seguro de que…","Niego que…"],
+        why:"\"There's no doubt that\" = certainty → indicative." },
+      { q:"Which takes the <b>subjunctive</b>?", a:"No pienso que…",
+        wrong:["Pienso que…","Es obvio que…","Es evidente que…"],
+        why:"Negated thinking = disbelief → subjunctive." },
+      { flip:true, q:"Sort into DOUBT (subjunctive) or CERTAINTY (indicative): dudar · creer · no creer · es cierto · negar · no dudar · es posible · es obvio",
+        a:"Subjunctive: dudar · no creer · negar · es posible\n\nIndicative: creer · es cierto · no dudar · es obvio",
+        why:"Adding \"no\" usually flips which side it's on." }
+    ]},
+
+  { id:"sp-subj-conj", name:"Subjuntivo con conjunciones", sub:"Para que… · Antes de que… · Cuando…",
+    teach:{
+      idea:[
+        "Six conjunctions <b>always</b> take the subjunctive. Memorize <b>A SPACE</b>:",
+        {f:"A menos que · Sin que · Para que · Antes de que · Con tal de que · En caso de que"},
+        "If there's <b>no change of subject</b>, use the preposition + infinitive instead: Reciclo <i>para ayudar</i>. / Reciclo <i>para que tú ayudes</i>. (Works with para, antes de, sin.)",
+        "<b>Time conjunctions</b> — cuando, después de que, en cuanto, hasta que, tan pronto como — depend on time:",
+        "<b>Future / not yet happened → subjunctive</b>: Cuando llegue a casa, voy a reciclar.",
+        "<b>Habit or past → indicative</b>: Cuando llego a casa, siempre reciclo. / Cuando llegué, reciclé."
+      ],
+      ex:{
+        q:"\"Vamos a limpiar el parque ___ los niños ___ (poder) jugar.\" (so that)",
+        steps:[
+          "\"So that\" = <b>para que</b> — always subjunctive.",
+          "Change of subject (nosotros → los niños), so use que, not just para.",
+          "Puedo → pued- → ellos <b>puedan</b>."
+        ],
+        a:"Vamos a limpiar el parque para que los niños puedan jugar."
+      }
+    },
+    items:[
+      { q:"\"Apaga la luz antes de que ___ (salir, tú).\"", a:"salgas",
+        wrong:["sales","salir","saliste"],
+        why:"Antes de que → subjunctive. Salgo → salg- → salg<b>as</b>." },
+      { q:"\"No podemos proteger el bosque a menos que todos ___ (ayudar).\"", a:"ayuden",
+        wrong:["ayudan","ayudar","ayudaron"],
+        why:"A menos que (unless) → always subjunctive." },
+      { q:"\"Lleva agua en caso de que ___ (hacer) calor.\"", a:"haga",
+        wrong:["hace","hizo","hacer"],
+        why:"En caso de que (in case) → always subjunctive." },
+      { q:"\"Voy a la excursión con tal de que tú ___ (venir).\"", a:"vengas",
+        wrong:["vienes","vengues","venir"],
+        why:"Con tal de que (provided that) → subjunctive. Vengo → veng<b>as</b>." },
+      { q:"\"Los cazadores entran sin que nadie los ___ (ver).\"", a:"vea",
+        wrong:["ve","vio","ver"],
+        why:"Sin que (without) → always subjunctive. Nadie is singular. Veo → ve- → ve<b>a</b>." },
+      { q:"\"Reciclo ___ el planeta.\" (to protect — same subject)", a:"para proteger",
+        wrong:["para que proteja","para que protejo","para protejo"],
+        why:"No change of subject → para + infinitive." },
+      { q:"\"Reciclo para que mis hijos ___ (tener) un planeta limpio.\"", a:"tengan",
+        wrong:["tienen","tener","tenían"],
+        why:"Change of subject → para que + subjunctive." },
+      { q:"\"Cuando ___ (ir) a Colombia el próximo año, visitaré la selva.\"", a:"vaya",
+        wrong:["voy","fui","iré"],
+        why:"\"El próximo año\" — not yet happened → subjunctive." },
+      { q:"\"Cuando ___ (ir) a Colombia el año pasado, visité la selva.\"", a:"fui",
+        wrong:["vaya","voy","iba"],
+        why:"Already happened → indicative (preterite)." },
+      { q:"\"Vamos a esperar hasta que ___ (dejar) de llover.\"", a:"deje",
+        wrong:["deja","dejó","dejar"],
+        why:"Hasta que + something that hasn't happened yet → subjunctive." },
+      { q:"\"Siempre apago las luces en cuanto ___ (salir) de un cuarto.\"", a:"salgo",
+        wrong:["salga","salí","salir"],
+        why:"\"Siempre\" = habit → indicative." },
+      { q:"\"Te llamo tan pronto como ___ (saber) algo.\"", a:"sepa",
+        wrong:["sé","supe","saber"],
+        why:"Future → subjunctive. Saber → sepa (DISHES)." },
+      { q:"Which conjunction can take the <b>indicative</b>?", a:"cuando",
+        wrong:["para que","a menos que","antes de que"],
+        why:"Time conjunctions switch depending on time. The A SPACE six are always subjunctive." },
+      { flip:true, q:"What does A SPACE stand for?",
+        a:"A menos que · Sin que · Para que · Antes de que · Con tal de que · En caso de que",
+        why:"Always subjunctive." },
+      { flip:true, q:"Finish the sentence two ways: \"Cuando ___ (llegar) a casa…\" — once as a habit, once in the future.",
+        a:"Habit: Cuando llego a casa, siempre reciclo las latas.\n\nFuture: Cuando llegue a casa, voy a reciclar las latas.",
+        why:"Habit → indicative. Pending → subjunctive." }
+    ]},
+
+  { id:"sp-nat-vocab", name:"Vocabulario: La naturaleza", sub:"Nature, animals & the environment",
+    items:[
+      { q:"<em>el medio ambiente</em>", a:"the environment",
+        wrong:["the half","the countryside","the weather"],
+        why:"\"Tenemos que proteger el medio ambiente.\"" },
+      { q:"<em>la contaminación</em>", a:"pollution",
+        wrong:["conservation","deforestation","the countryside"],
+        why:"Contaminar = to pollute. Del aire, del agua." },
+      { q:"<em>conservar</em>", a:"to conserve",
+        wrong:["to talk","to pollute","to hunt"],
+        why:"Careful: <i>conversar</i> = to talk. <b>Conservar</b> = to save / preserve." },
+      { q:"<em>el recurso natural</em>", a:"natural resource",
+        wrong:["natural disaster","nature reserve","natural recourse"],
+        why:"Water, forests, minerals." },
+      { q:"<em>la capa de ozono</em>", a:"the ozone layer",
+        wrong:["acid rain","the atmosphere","greenhouse gas"],
+        why:"Capa = layer (or cape)." },
+      { q:"<em>la lluvia ácida</em>", a:"acid rain",
+        wrong:["heavy rain","a rain forest","a storm"],
+        why:"Caused by air pollution from fábricas." },
+      { q:"<em>la extinción</em>", a:"extinction",
+        wrong:["extension","the fire","deforestation"],
+        why:"\"En peligro de extinción\" = endangered." },
+      { q:"<em>el peligro</em>", a:"danger",
+        wrong:["the hair","the trip","the problem"],
+        why:"Peligroso = dangerous." },
+      { q:"<em>la fábrica</em>", a:"factory",
+        wrong:["fabric","farm","forest"],
+        why:"False friend! Fabric = <i>la tela</i>." },
+      { q:"<em>la lata</em>", a:"can (tin)",
+        wrong:["late","bottle","container"],
+        why:"Reciclamos las latas de aluminio." },
+      { q:"<em>el envase</em>", a:"container",
+        wrong:["envelope","can","trash"],
+        why:"Envelope = <i>el sobre</i>." },
+      { q:"<em>reducir</em>", a:"to reduce",
+        wrong:["to recycle","to resolve","to pick up"],
+        why:"Reducir, reutilizar, reciclar." },
+      { q:"<em>recoger</em>", a:"to pick up",
+        wrong:["to recycle","to reduce","to recognize"],
+        why:"\"Recogemos la basura en la playa.\" Yo recojo." },
+      { q:"<em>resolver</em>", a:"to solve",
+        wrong:["to revolve","to recycle","to breathe"],
+        why:"o → ue: resuelvo. Noun: la solución." },
+      { q:"<em>respirar</em>", a:"to breathe",
+        wrong:["to rest","to respect","to solve"],
+        why:"\"No podemos respirar aire contaminado.\"" },
+      { q:"<em>cazar</em>", a:"to hunt",
+        wrong:["to marry","to chase","to fish"],
+        why:"Careful: <i>casar</i> = to marry. The hunter in La tortuga gigante <i>cazaba</i>." },
+      { q:"<em>proteger</em>", a:"to protect",
+        wrong:["to protest","to promote","to pollute"],
+        why:"Yo prote<b>j</b>o (g → j before o)." },
+      { q:"<em>destruir</em>", a:"to destroy",
+        wrong:["to develop","to discover","to distribute"],
+        why:"Destruyo, destruyó." },
+      { q:"<em>desarrollar</em>", a:"to develop",
+        wrong:["to destroy","to discover","to unroll"],
+        why:"El desarrollo = development." },
+      { q:"<em>dejar de</em> + infinitive", a:"to stop (doing something)",
+        wrong:["to leave something","to let something happen","to start doing something"],
+        why:"\"Tenemos que dejar de contaminar.\"" },
+      { q:"<em>la selva</em>", a:"jungle, rainforest",
+        wrong:["the forest in general","the desert","the savanna"],
+        why:"Where La tortuga gigante takes place. Also el bosque tropical." },
+      { q:"<em>el bosque</em>", a:"forest",
+        wrong:["jungle","bush","desert"],
+        why:"El bosque tropical = rainforest." },
+      { q:"<em>el sendero</em>", a:"trail, path",
+        wrong:["the hike","the trip","the valley"],
+        why:"The name of your textbook — Senderos = paths." },
+      { q:"<em>la piedra</em>", a:"stone, rock",
+        wrong:["the grass","the dust","the hill"],
+        why:"\"Las piedras del río.\"" },
+      { q:"<em>la hierba</em>", a:"grass",
+        wrong:["herb garden","flower","tree"],
+        why:"Can also mean herb." },
+      { q:"<em>la nube</em>", a:"cloud",
+        wrong:["snow","star","fog"],
+        why:"Nublado = cloudy." },
+      { q:"<em>el pez</em>", a:"fish (alive)",
+        wrong:["fish (as food)","bird","whale"],
+        why:"Alive in the water = <b>pez</b>. On your plate = <i>pescado</i>." },
+      { q:"<em>el ave</em>", a:"bird",
+        wrong:["the bee","the deer","the sheep"],
+        why:"Like el agua: feminine but takes el. Las aves." },
+      { flip:true, q:"Say it in Spanish: <b>environment</b> · <b>pollution</b> · <b>global warming</b> · <b>endangered</b>",
+        a:"el medio ambiente · la contaminación · el calentamiento global · en peligro de extinción" },
+      { flip:true, q:"Say it in Spanish: <b>to recycle</b> · <b>to protect</b> · <b>to avoid</b> · <b>to pick up</b> · <b>to stop polluting</b>",
+        a:"reciclar · proteger · evitar · recoger · dejar de contaminar" },
+      { flip:true, q:"Say it in Spanish: <b>solar energy</b> · <b>deforestation</b> · <b>ecotourism</b> · <b>natural resource</b>",
+        a:"la energía solar · la deforestación · el ecoturismo · el recurso natural" }
+    ]},
+
+  { id:"sp-escritura", name:"Escritura: Conservación", sub:"Practice the writing portion out loud",
+    teach:{
+      idea:[
+        "The exam has a <b>writing portion</b>: a short text that uses <b>each</b> grammar structure from the study guide, on a prompt like nature conservation.",
+        "Plan it in three parts: <b>Antes</b> (imperfect — how it used to be), <b>Un día</b> (preterite — what happened), <b>Ahora</b> (subjunctive — what you hope, doubt, want).",
+        "Put one structure per sentence and check them off: preterite · imperfect · direct pronoun · indirect pronoun · double pronoun · influence · emotion · doubt · conjunction.",
+        "Pull in at least five words from La naturaleza vocabulary.",
+        "These cards are flip cards: say your own sentence out loud, then compare with the model."
+      ],
+      ex:{
+        q:"Write a short paragraph about a polluted beach.",
+        steps:[
+          "<b>Imperfect</b>: Cuando era niño, la playa estaba limpia y había muchos peces.",
+          "<b>Preterite</b>: El verano pasado mi clase fue a la playa y vimos mucha basura.",
+          "<b>Direct + double pronouns</b>: Recogimos las latas y se las dimos al centro de reciclaje.",
+          "<b>Indirect pronoun + influence</b>: Le escribimos al alcalde. Le pedimos que prohíba los envases de plástico.",
+          "<b>Emotion + doubt + conjunction</b>: Me alegro de que la gente ayude, pero dudo que la playa esté limpia pronto, a menos que todos reciclemos."
+        ],
+        a:"Every structure used once, with nature vocabulary throughout."
+      }
+    },
+    items:[
+      { flip:true, q:"Imperfect — describe how a forest near you <b>used to be</b>.",
+        a:"Model: Cuando era pequeño, el bosque era verde y había muchos pájaros. Mi familia caminaba por el sendero todos los domingos.",
+        why:"Era, había, caminaba — descriptions and habits." },
+      { flip:true, q:"Preterite — tell what <b>happened</b> one day.",
+        a:"Model: El año pasado hubo un incendio. Los bomberos vinieron y apagaron el fuego, pero muchos árboles se murieron.",
+        why:"Hubo, vinieron, apagaron, se murieron — finished events." },
+      { flip:true, q:"Direct + indirect + double pronoun — about trash or recycling.",
+        a:"Model: Vi unas latas en el río. Las recogí y se las di a mi profesora. Ella nos explicó el reciclaje.",
+        why:"Las (direct) · se las (double) · nos (indirect)." },
+      { flip:true, q:"Subjunctive with <b>influence</b> — what should people do?",
+        a:"Model: Es necesario que todos reduzcamos la basura. Les recomiendo a mis amigos que usen botellas reutilizables.",
+        why:"Es necesario que · recomendar que + subjunctive." },
+      { flip:true, q:"Subjunctive with <b>emotion</b> — how do you feel about it?",
+        a:"Model: Me alegro de que mi escuela recicle, pero es una lástima que tantos animales estén en peligro de extinción.",
+        why:"Me alegro de que · es una lástima que." },
+      { flip:true, q:"Subjunctive with <b>doubt / denial</b> — what don't you believe?",
+        a:"Model: No creo que el gobierno haga lo suficiente. Dudo que podamos salvar la selva sin más leyes.",
+        why:"No creo que · dudo que. (Creo que… stays indicative.)" },
+      { flip:true, q:"Subjunctive with a <b>conjunction</b> — a condition or a goal.",
+        a:"Model: Plantamos árboles para que nuestros hijos puedan respirar aire puro. El problema no se va a resolver a menos que todos ayudemos.",
+        why:"Para que · a menos que — always subjunctive." },
+      { flip:true, q:"Put it together: write a 6-sentence text on <b>conservación de la naturaleza</b> using every structure. Say it out loud, then check the list.",
+        a:"Checklist:\n☐ Imperfect\n☐ Preterite\n☐ Direct pronoun\n☐ Indirect pronoun\n☐ Double pronoun\n☐ Influence + subjunctive\n☐ Emotion + subjunctive\n☐ Doubt + subjunctive\n☐ Conjunction + subjunctive\n☐ 5+ nature words",
+        why:"\"I expect you to be able to produce a short text and use each grammar structure.\"" }
+    ]},
+
+  /* ---------- MID-TERM (class handouts, 2026-10-12) ---------- */
+
+  { id:"sp-tort-vocab", name:"La tortuga gigante: Vocabulario", sub:"Sesión 2 word list",
+    items:[
+      { q:"<em>la orilla</em>", a:"shore, edge",
+        wrong:["lagoon, pond","rope","claws"],
+        why:"\"A la orilla de una gran laguna\" — on the shore of a big lagoon." },
+      { q:"<em>la laguna</em>", a:"lagoon, pond",
+        wrong:["shore, edge","the back of an animal","roar"],
+        why:"Where the tiger was trying to eat the turtle." },
+      { q:"<em>las uñas</em>", a:"claws",
+        wrong:["little pats","strips of cloth","aim"],
+        why:"The tiger used its claws to scoop the meat out of the shell." },
+      { q:"<em>el rugido</em>", a:"roar",
+        wrong:["rope","claws","shore"],
+        why:"\"Lanzó un rugido espantoso\" — it let out a terrifying roar." },
+      { q:"<em>la puntería</em>", a:"aim, marksmanship",
+        wrong:["to feel pity","dragging","to heal"],
+        why:"The hunter had \"una gran puntería\" — he was a very good shot." },
+      { q:"<em>apuntar</em>", a:"to aim at",
+        wrong:["to bandage","to heal","to drag"],
+        why:"Related to <i>puntería</i>. \"Le apuntó entre los dos ojos.\"" },
+      { q:"<em>tener lástima</em>", a:"to feel pity",
+        wrong:["to be hungry","to be afraid","to be hurt"],
+        why:"\"El hombre tuvo lástima de la pobre tortuga.\"" },
+      { q:"<em>arrastrando</em>", a:"dragging",
+        wrong:["bandaging","aiming","healing"],
+        why:"\"La llevó arrastrando con una soga\" — he dragged her with a rope." },
+      { q:"<em>la soga</em>", a:"rope",
+        wrong:["claws","shore","strips of cloth"],
+        why:"He dragged the turtle with a rope to his shelter (ramada)." },
+      { q:"<em>vendar</em>", a:"to bandage",
+        wrong:["to aim at","to drag","to sell"],
+        why:"Careful: <i>vender</i> = to sell. <b>Vendar</b> = to bandage. \"Le vendó la cabeza.\"" },
+      { q:"<em>el lomo</em>", a:"the back (of an animal)",
+        wrong:["the head","the shell's edge","the shore"],
+        why:"\"Le daba golpecitos con la mano sobre el lomo.\"" },
+      { q:"<em>arrimado</em>", a:"put up against something",
+        wrong:["dragged","bandaged","healed"],
+        why:"\"La tortuga quedó arrimada a un rincón\" — propped up in a corner." },
+      { q:"<em>sanar</em>", a:"to heal",
+        wrong:["to bandage","to feel pity","to aim"],
+        why:"\"La tortuga sanó por fin\" — the turtle finally healed." },
+      { q:"<em>golpecitos</em>", a:"little pats",
+        wrong:["little claws","strips of cloth","roars"],
+        why:"The -ito ending makes it small and gentle: <i>golpe</i> = hit, <i>golpecito</i> = little pat." },
+      { q:"<em>tiras de género</em>", a:"strips of cloth",
+        wrong:["pieces of rope","little pats","shell fragments"],
+        why:"He tore strips from his own shirt to bandage her head." },
+      { q:"<em>parada de canto</em>", a:"standing on its edge",
+        wrong:["lying on its back","dragged by a rope","in a corner"],
+        why:"The tiger stood the turtle on its edge to reach inside the shell." },
+      { flip:true, q:"Say the Spanish word: <b>to bandage</b> · <b>rope</b> · <b>claws</b> · <b>roar</b>",
+        a:"vendar · la soga · las uñas · el rugido" },
+      { flip:true, q:"Say the Spanish word: <b>shore</b> · <b>aim</b> · <b>to feel pity</b> · <b>dragging</b>",
+        a:"la orilla · la puntería · tener lástima · arrastrando" }
+    ]},
+
+  { id:"sp-tort-read", name:"La tortuga gigante: Comprensión", sub:"The story & who's who",
+    items:[
+      { q:"Why was the man so hungry at the start?", a:"He had not hunted anything for two days",
+        wrong:["He was lost in the jungle","The tiger stole his food","He was sick and could not eat"],
+        why:"\"Hacía dos días que no cazaba nada.\"" },
+      { q:"What was the tiger doing when the man found it?", a:"Trying to eat a turtle",
+        wrong:["Sleeping by the lagoon","Hunting the man","Drinking from the lagoon"],
+        why:"It stood the turtle on its edge to pull the meat out with its claws." },
+      { q:"¿Por qué mata el hombre al tigre?", a:"Para defenderse — el tigre saltó sobre él",
+        wrong:["Porque quería comer tigre","Para salvar a la tortuga","Porque el tigre le robó la comida"],
+        why:"\"Se lanzó de un salto sobre él.\" The man shot in self-defense. He only planned to eat the <i>turtle</i>." },
+      { q:"¿Por qué no se come el hombre la tortuga?", a:"Porque tuvo lástima — estaba herida",
+        wrong:["Porque no tenía hambre","Porque la carne de tortuga es mala","Porque el tigre ya se la comió"],
+        why:"\"A pesar del hambre que sentía, el hombre tuvo lástima de la pobre tortuga.\"" },
+      { q:"Which is NOT something the man does for the turtle?", a:"Le da agua de la laguna",
+        wrong:["La lleva arrastrando a su ramada","Le venda la cabeza","Le da golpecitos en el lomo"],
+        why:"He drags her home, bandages her head, cares for her daily, and pats her back." },
+      { q:"What did he use to bandage the turtle's head?", a:"Strips of cloth from his shirt",
+        wrong:["Leaves from the jungle","The tiger's skin","A rope"],
+        why:"\"Tiras de género que sacó de su camisa.\"" },
+      { q:"Sentence [1]: \"El tigre <b>la</b> ponía parada de canto.\" <b>La</b> = ?", a:"la tortuga",
+        wrong:["la laguna","la orilla","la carne"],
+        why:"The tiger is doing it, to the turtle." },
+      { q:"Sentence [2]: \"<b>Le</b> apuntó entre los dos ojos.\" <b>Le</b> = ?", a:"el tigre",
+        wrong:["la tortuga","el hombre","el ojo"],
+        why:"The man aims at the tiger." },
+      { q:"Sentence [4]: \"Después <b>le</b> sacó el cuero.\" <b>Le</b> = ?", a:"el tigre",
+        wrong:["la tortuga","el hombre","la cabeza"],
+        why:"He skinned the <b>tiger</b>. The turtle is still alive — that is the whole point of the story." },
+      { q:"Sentence [6]: \"<b>Le</b> vendó la cabeza.\" Who does it, and to whom?", a:"El hombre, a la tortuga",
+        wrong:["El tigre, a la tortuga","La tortuga, al hombre","El hombre, al tigre"],
+        why:"The man bandages the turtle's head. <i>Le</i> never refers to the subject doing the action." },
+      { q:"Sentence [8]: \"<b>Le</b> daba golpecitos sobre el lomo.\" <b>Le</b> = ?", a:"la tortuga",
+        wrong:["el hombre","el tigre","el lomo"],
+        why:"Notice it is <i>le</i>, not <i>la</i>, even though it is still the turtle. See the next lesson." },
+      { flip:true, q:"Who does the action in all eight marked sentences?",
+        a:"[1] el tigre\n[2]–[8] el hombre",
+        why:"Only sentence 1 has the tiger acting. Every other one is the man." },
+      { flip:true, q:"Who does each pronoun point to? [1] la · [2] le · [3] le · [4] le · [5] la · [6] le · [7] la · [8] le",
+        a:"[1] tortuga · [2] tigre · [3] tigre · [4] tigre\n[5] tortuga · [6] tortuga · [7] tortuga · [8] tortuga",
+        why:"Tiger = 2, 3, 4. Turtle = everything else." }
+    ]},
+
+  { id:"sp-lole", name:"Lo / La vs Le", sub:"Direct vs indirect object pronouns",
+    teach:{
+      idea:[
+        "The choice between <b>lo/la</b> and <b>le</b> has nothing to do with person vs animal. In the story the <i>same turtle</i> gets <b>la</b> in one sentence and <b>le</b> in the next. It depends on <b>what happens</b> to it, not who it is.",
+        "<b>Direct object → lo / la / los / las.</b> The person or thing receives the action directly. Ask \"verb <i>what</i>?\" or \"verb <i>whom</i>?\"",
+        {f:"La llevó arrastrando. → He dragged <b>her</b>."},
+        "<b>Indirect object → le / les.</b> The person or thing is <i>to whom</i> or <i>for whom</i> it happens. Usually there is a separate direct object in the sentence: the head, the pats, the hide.",
+        {f:"Le vendó <u>la cabeza</u>. → He bandaged the head <b>for her</b>."},
+        "Lo/la agree in gender (<i>lo</i> for el tigre, <i>la</i> for la tortuga). Le does not change for gender: <i>le</i> works for the tiger and the turtle.",
+        "Both together: indirect goes first, and <b>le/les turns into se</b> before lo/la/los/las.",
+        {f:"Le daba golpecitos → Se los daba"}
+      ],
+      ex:{
+        q:"\"El hombre le daba golpecitos a la tortuga.\" Replace golpecitos with a pronoun too.",
+        steps:[
+          "Direct object (what was given?): <b>golpecitos</b> — masculine plural → <b>los</b>.",
+          "Indirect object (to whom?): <b>a la tortuga</b> → <b>le</b>.",
+          "Order: indirect before direct → le los.",
+          "Two l-pronouns can't touch, so <b>le → se</b>."
+        ],
+        a:"El hombre se los daba."
+      }
+    },
+    items:[
+      { q:"<b>La</b> llevó arrastrando. Why <b>la</b>?", a:"The turtle is the direct object — she is what got dragged",
+        wrong:["Because the turtle is an animal","Because the turtle is the subject","Because it is in the past tense"],
+        why:"Ask \"dragged what?\" → the turtle. Direct object → lo/la." },
+      { q:"<b>Le</b> vendó la cabeza. Why <b>le</b>?", a:"The head is the direct object; the turtle is who it was done for",
+        wrong:["Because the turtle is now a person","Because cabeza is masculine","Because vendar always takes le"],
+        why:"\"Bandaged what?\" → la cabeza. \"For whom?\" → the turtle = indirect = le." },
+      { q:"Which sentences use <b>lo / la</b>?", a:"1, 5, 7",
+        wrong:["2, 3, 4","1, 2, 3","6, 7, 8"],
+        why:"[1] la ponía · [5] la llevó · [7] la curaba. The rest (2, 3, 4, 6, 8) use le." },
+      { q:"Are all the animals in one column (lo/la vs le)?", a:"No — the turtle shows up in both",
+        wrong:["Yes — animals always take lo/la","Yes — animals always take le","No — only the tiger is in both"],
+        why:"Turtle: la in 1, 5, 7 and le in 6, 8. The rule is about the action, not the type of character." },
+      { q:"Sentence [7]: \"El hombre ___ curaba todos los días.\" (la tortuga)", a:"la",
+        wrong:["lo","le","se"],
+        why:"\"Cured whom?\" → the turtle, directly. Feminine → <b>la</b>, not lo." },
+      { q:"\"El hombre ___ dio la soga al niño.\"", a:"le",
+        wrong:["lo","la","se"],
+        why:"La soga is the direct object; al niño is to whom → le." },
+      { q:"\"El tigre ___ rompió la cabeza\" vs \"El hombre ___ rompió la cabeza.\" Which pronoun goes in both?", a:"le",
+        wrong:["la","lo","les"],
+        why:"La cabeza is the direct object both times. Whose head → indirect → le." },
+      { q:"\"Compré <u>los libros</u>.\" Replace the underlined part.", a:"Los compré",
+        wrong:["Les compré","Le compré","Se compré"],
+        why:"Bought what? → los libros, masculine plural direct object → los." },
+      { q:"\"Les escribí una carta <u>a mis abuelos</u>.\" What is the direct object?", a:"una carta",
+        wrong:["a mis abuelos","les","escribí"],
+        why:"Wrote what? → una carta. Les = to my grandparents (indirect)." },
+      { q:"\"El hombre se <b>los</b> daba.\" What does <b>los</b> replace?", a:"golpecitos",
+        wrong:["la tortuga","el lomo","los ojos"],
+        why:"From \"le daba golpecitos.\" Golpecitos is masculine plural → los." },
+      { q:"In \"se los daba,\" what happened to <b>le</b>?", a:"It changed to se because it came before los",
+        wrong:["It disappeared","It became a reflexive verb","It changed because the turtle is female"],
+        why:"le/les + lo/la/los/las → <b>se</b> + lo/la/los/las. Never \"le los.\"" },
+      { q:"\"Le di <u>el libro</u> a mi hermano.\" Replace both objects.", a:"Se lo di",
+        wrong:["Le lo di","Lo le di","Se le di"],
+        why:"Indirect first, le → se, then the direct lo." },
+      { q:"\"Ella me dio <u>las llaves</u>.\" Replace both objects.", a:"Me las dio",
+        wrong:["Se las dio","Las me dio","Me les dio"],
+        why:"Only le/les turn into se. Me stays me, and it still goes first." },
+      { q:"\"Voy a dar<u>le</u> <u>el regalo</u>.\" Which is correct?", a:"Voy a dárselo",
+        wrong:["Voy a dárlelo","Voy a le darlo","Voy a darlo le"],
+        why:"With an infinitive, pronouns can attach to the end. Le → se, then add an accent to keep the stress: dár-se-lo." },
+      { flip:true, q:"Nuestra regla: say in your own words when to use lo/la and when to use le.",
+        a:"Lo/la/los/las = the direct object: the thing or person that gets the action (verb what? verb whom?).\n\nLe/les = the indirect object: to whom or for whom it happens, often when something else is already the direct object.",
+        why:"This is question 7 on the handout. It was left blank, so expect it on the test." }
+    ]},
+
+  { id:"sp-subj-forms", name:"Subjuntivo: Formas", sub:"Building the present subjunctive",
+    teach:{
+      idea:[
+        "Three steps for almost every verb: take the <b>yo</b> form of the present, drop the <b>-o</b>, and add the <b>opposite</b> vowel endings.",
+        {f:"-ar → e, es, e, emos, en      -er / -ir → a, as, a, amos, an"},
+        "Because you start from <b>yo</b>, irregular yo forms carry over: tengo → <b>tenga</b>, conozco → <b>conozca</b>, hago → <b>haga</b>, salgo → <b>salga</b>.",
+        "<b>Tú always ends in -s</b>: tengas, conozcas, vayas. Never \"-os\" — that ending does not exist in the subjunctive.",
+        "Spelling changes keep the sound: -car → <b>qu</b> (sacar → saque), -gar → <b>gu</b> (jugar → juegue), -zar → <b>c</b> (empezar → empiece).",
+        "Six irregulars to memorize — <b>DISHES</b>: <b>D</b>ar (dé), <b>I</b>r (vaya), <b>S</b>aber (sepa), <b>H</b>aber (haya), <b>E</b>star (esté), <b>S</b>er (sea)."
+      ],
+      ex:{
+        q:"Conjugate TENER in the present subjunctive.",
+        steps:[
+          "Yo form of the present: <b>tengo</b>.",
+          "Drop the -o: <b>teng-</b>.",
+          "-er verb, so use the opposite -a endings.",
+          "teng + a, as, a, amos, an."
+        ],
+        a:"tenga, tengas, tenga, tengamos, tengan"
+      }
+    },
+    items:[
+      { q:"DAR — yo / él / usted", a:"dé",
+        wrong:["de","da","dea"],
+        why:"Needs the accent: <b>dé</b> (give) vs <i>de</i> (of/from)." },
+      { q:"DAR — nosotros", a:"demos",
+        wrong:["démos","damos","deamos"],
+        why:"Only dé (yo/él) carries an accent. Demos, den have none." },
+      { q:"IR — tú", a:"vayas",
+        wrong:["vayos","vas","vayes"],
+        why:"Tú always ends in -as or -es. Never -os." },
+      { q:"IR — ustedes / ellos", a:"vayan",
+        wrong:["van","vayen","vayon"],
+        why:"vaya, vayas, vaya, vayamos, vayan." },
+      { q:"TENER — tú", a:"tengas",
+        wrong:["tengos","tienes","tenges"],
+        why:"From tengo → teng- → <b>tengas</b>." },
+      { q:"TENER — nosotros", a:"tengamos",
+        wrong:["tengomos","tenemos","tengemos"],
+        why:"Nosotros ends in -amos for -er verbs: teng<b>amos</b>." },
+      { q:"CONOCER — tú", a:"conozcas",
+        wrong:["conozcos","conoces","conozces"],
+        why:"From conozco → conozc- → <b>conozcas</b>." },
+      { q:"CONOCER — nosotros", a:"conozcamos",
+        wrong:["conozcomos","conocemos","conozcemos"],
+        why:"conozca, conozcas, conozca, <b>conozcamos</b>, conozcan." },
+      { q:"SACAR — tú", a:"saques",
+        wrong:["saces","sacas","saquas"],
+        why:"-car → <b>qu</b> before e, to keep the hard k sound. \"Espero que <b>saques</b> buenas notas.\"" },
+      { q:"JUGAR — tú", a:"juegues",
+        wrong:["jueges","juegas","jugues"],
+        why:"Two changes: stem u → ue, and -gar → <b>gu</b>. \"Es urgente que no <b>juegues</b>...\"" },
+      { q:"HACER — tú", a:"hagas",
+        wrong:["haces","hagos","haceas"],
+        why:"From hago → hag- → <b>hagas</b>." },
+      { q:"VISITAR — usted", a:"visite",
+        wrong:["visita","viste","visitas"],
+        why:"-ar verb → -e ending. <i>Viste</i> is a different verb (vestir / ver)." },
+      { q:"PODER — nosotros", a:"podamos",
+        wrong:["puedamos","podemos","podimos"],
+        why:"Stem changes (o → ue) skip nosotros: pueda, puedas, pueda, <b>podamos</b>, puedan." },
+      { q:"ESTAR — yo", a:"esté",
+        wrong:["este","estoy","esta"],
+        why:"One of DISHES. Accent on esté, estés, esté, estén." },
+      { q:"SER — ellos", a:"sean",
+        wrong:["son","seen","seyan"],
+        why:"sea, seas, sea, seamos, sean." },
+      { flip:true, q:"Fill the whole table: DAR, IR, TENER, CONOCER (yo, tú, nosotros, ellos)",
+        a:"dar: dé · des · demos · den\nir: vaya · vayas · vayamos · vayan\ntener: tenga · tengas · tengamos · tengan\nconocer: conozca · conozcas · conozcamos · conozcan",
+        why:"This is question 1 on the review handout." },
+      { flip:true, q:"What does DISHES stand for?",
+        a:"Dar (dé) · Ir (vaya) · Saber (sepa) · Haber (haya) · Estar (esté) · Ser (sea)",
+        why:"The six irregular subjunctive verbs that don't follow the yo-form rule." }
+    ]},
+
+  { id:"sp-subj-infl", name:"Verbos de influencia", sub:"Querer que… · Es necesario que…",
+    teach:{
+      idea:[
+        "When one person wants, recommends, or insists that <b>someone else</b> do something, the second verb goes into the subjunctive.",
+        {f:"Subject 1 + verb of influence + QUE + subject 2 + subjunctive"},
+        "Verbs of influence: querer, desear, esperar, preferir, necesitar, aconsejar, recomendar, pedir, insistir en, prohibir, sugerir.",
+        "<b>Same subject → no que, use the infinitive.</b> Quiero estudiar. / Quiero que <i>tú</i> estudies.",
+        "Impersonal expressions work the same way: es necesario que, es importante que, es mejor que, es malo que, es urgente que, es útil que, <b>más vale que</b> (you'd better).",
+        "Read the situation before writing. If Joaquín plans to play baseball all day, the advice is that he <b>not</b> play: \"Es urgente que <b>no</b> juegues al béisbol todo el día.\""
+      ],
+      ex:{
+        q:"Ricardo y Andrea / preferir : usted / visitar la Catedral",
+        steps:[
+          "Conjugate the influence verb for its subject: Ricardo y Andrea <b>prefieren</b>.",
+          "Add <b>que</b> — the subject changes, so subjunctive is coming.",
+          "Visitar → yo visito → visit- → -ar verb takes -e → usted <b>visite</b>."
+        ],
+        a:"Ricardo y Andrea prefieren que usted visite la Catedral de la Ciudad de México."
+      }
+    },
+    items:[
+      { q:"Laura / esperar : nosotros / mejorar nuestro español", a:"Laura espera que nosotros mejoremos nuestro español",
+        wrong:["Laura espera que nosotros mejoramos nuestro español","Laura espera nosotros mejorar nuestro español","Laura espere que nosotros mejoremos nuestro español"],
+        why:"Espera stays indicative (it's the trigger). Mejorar → mejor<b>emos</b>." },
+      { q:"Ricardo y Andrea / preferir : usted / visitar la Catedral", a:"…prefieren que usted visite la Catedral",
+        wrong:["…prefieren que usted visita la Catedral","…prefieren que usted viste la Catedral","…prefieran que usted visite la Catedral"],
+        why:"Visitar → visit<b>e</b>." },
+      { q:"Usted / necesitar : Leo / conocer Chapultepec", a:"Usted necesita que Leo conozca Chapultepec",
+        wrong:["Usted necesita que Leo conoce Chapultepec","Usted necesita que Leo conozco Chapultepec","Usted necesite que Leo conozca Chapultepec"],
+        why:"Conocer → conozco → conozc<b>a</b>." },
+      { q:"Pablo y yo / aconsejar : ustedes / ir a Puebla", a:"Pablo y yo aconsejamos que ustedes vayan a Puebla",
+        wrong:["Pablo y yo aconsejamos que ustedes van a Puebla","Pablo y yo aconsejan que ustedes vayan a Puebla","Pablo y yo aconsejamos que ustedes vayamos a Puebla"],
+        why:"Pablo y yo = nosotros → aconsej<b>amos</b>. Ir → <b>vayan</b>." },
+      { q:"Yo / desear : nosotros / poder quedarse más tiempo en Coyoacán", a:"Yo deseo que nosotros podamos quedarnos más tiempo",
+        wrong:["Yo deseo que nosotros podemos quedarnos más tiempo","Yo deseo que nosotros podamos quedamos más tiempo","Yo deseo que nosotros puedamos quedarnos más tiempo"],
+        why:"Only <b>poder</b> is conjugated (podamos). Quedarse stays an infinitive, with <b>nos</b> attached: quedar<b>nos</b>." },
+      { q:"Ustedes / insistir en : sus amigos / escaparse a Cancún", a:"Ustedes insisten en que sus amigos se escapen a Cancún",
+        wrong:["Ustedes insisten en que sus amigos se escapan a Cancún","Ustedes insisten que sus amigos escaparse a Cancún","Ustedes insistan en que sus amigos se escapen a Cancún"],
+        why:"Keep the <b>en</b>: insistir <b>en</b> que. Escapar → se escap<b>en</b>." },
+      { q:"Todos nosotros / prohibir : tú / viajar sola de noche", a:"Todos nosotros prohibimos que tú viajes sola de noche",
+        wrong:["Todos nosotros prohibimos que tú viajas sola de noche","Todos nosotros prohíben que tú viajes sola de noche","Todos nosotros prohibimos que tú viajar sola de noche"],
+        why:"Viajar → viaj<b>es</b>." },
+      { q:"Which sentence should use the <b>infinitive</b>, not que + subjunctive?", a:"Yo quiero ___ (ir) a Puebla.",
+        wrong:["Yo quiero que tú ___ (ir) a Puebla.","Mamá quiere que yo ___ (ir) a Puebla.","Es necesario que ellos ___ (ir) a Puebla."],
+        why:"Same subject (yo wants, yo goes) → Quiero <b>ir</b>. No subject change, no subjunctive." },
+      { q:"Anita: \"No voy a estudiar para los exámenes.\" (es necesario que)", a:"Anita, es necesario que estudies para los exámenes",
+        wrong:["Anita, es necesario que estudias para los exámenes","Anita, es necesario que estudie para los exámenes","Anita, es necesario estudies para los exámenes"],
+        why:"Talking <b>to</b> Anita → tú → estudi<b>es</b>." },
+      { q:"Carolina: \"No me importa sacar buenas notas.\" (espero que)", a:"Carolina, espero que saques buenas notas",
+        wrong:["Carolina, espero que saces buenas notas","Carolina, espero que sacas buenas notas","Carolina, espero que saque buenas notas"],
+        why:"-car → <b>qu</b>: saques. \"Saces\" is a spelling mistake teachers mark wrong." },
+      { q:"Joaquín: \"Voy a jugar al béisbol todo el día.\" (es urgente que)", a:"Joaquín, es urgente que no juegues al béisbol todo el día",
+        wrong:["Joaquín, es urgente que juegues al béisbol todo el día","Joaquín, es urgente que no jueges al béisbol todo el día","Joaquín, es urgente que no juegas al béisbol todo el día"],
+        why:"The goal is to keep him working, so the advice needs <b>no</b>. And jugar → <b>juegues</b> (u → ue, g → gu)." },
+      { q:"Alfredo: \"Prefiero no hacer la tarea.\" (es malo que)", a:"Alfredo, es malo que no hagas la tarea",
+        wrong:["Alfredo, es malo que hagas la tarea","Alfredo, es malo que no haces la tarea","Alfredo, es malo que no hacer la tarea"],
+        why:"It's bad that he <b>doesn't</b> do it — keep the <b>no</b> or the sentence says homework is bad." },
+      { q:"Rebeca: \"No pienso escribir el informe.\" (más vale que)", a:"Rebeca, más vale que escribas el informe",
+        wrong:["Rebeca, más vale que escribes el informe","Rebeca, más vale que escriba el informe","Rebeca, más vale que escribe el informe"],
+        why:"Más vale que = you'd better. Escribir → escrib<b>as</b>." },
+      { q:"Which expression does NOT take the subjunctive?", a:"Es cierto que…",
+        wrong:["Es necesario que…","Más vale que…","Es urgente que…"],
+        why:"Certainty keeps the indicative. Necessity, advice, and urgency trigger the subjunctive." },
+      { flip:true, q:"List six verbs of influence.",
+        a:"querer · desear · esperar · preferir · necesitar · aconsejar · recomendar · pedir · insistir en · prohibir · sugerir",
+        why:"Any six. They all push someone else to act." }
+    ]},
+
+  { id:"sp-midterm", name:"Mid-term Practice Test", sub:"20-question rounds from every handout", round:20,
+    items:[
+      { q:"<em>vendar</em> means…", a:"to bandage",
+        wrong:["to sell","to aim at","to drag"],
+        why:"Don't confuse it with <i>vender</i> (to sell)." },
+      { q:"<em>la puntería</em> means…", a:"aim, marksmanship",
+        wrong:["the tip","the shore","the roar"],
+        why:"The hunter's great aim let him hit the tiger between the eyes." },
+      { q:"<em>tener lástima</em> means…", a:"to feel pity",
+        wrong:["to be in pain","to have a wound","to be hungry"],
+        why:"The man felt pity for the injured turtle." },
+      { q:"<em>el lomo</em> means…", a:"the back of an animal",
+        wrong:["the shell","the head","the claw"],
+        why:"He patted the turtle's back." },
+      { q:"<em>la soga</em> means…", a:"rope",
+        wrong:["soap","strip of cloth","shelter"],
+        why:"\"La llevó arrastrando con una soga.\"" },
+      { q:"Why does the man kill the tiger?", a:"The tiger leapt at him",
+        wrong:["He wanted to eat it","It was eating his food","To sell its skin"],
+        why:"Self-defense. He planned to eat the turtle, not the tiger." },
+      { q:"How does the story end?", a:"The turtle heals",
+        wrong:["The man eats the turtle","The tiger returns","The turtle escapes into the lagoon"],
+        why:"\"La tortuga sanó por fin.\"" },
+      { q:"\"Después le sacó el cuero.\" <b>Le</b> refers to…", a:"el tigre",
+        wrong:["la tortuga","el hombre","la laguna"],
+        why:"He skinned the dead tiger." },
+      { q:"\"El hombre ___ curaba todos los días.\" (la tortuga)", a:"la",
+        wrong:["le","lo","se"],
+        why:"Cured whom? → the turtle directly → feminine direct object → la." },
+      { q:"\"El hombre ___ vendó la cabeza.\" (a la tortuga)", a:"le",
+        wrong:["la","lo","se"],
+        why:"La cabeza is already the direct object. The turtle is who it was done for → le." },
+      { q:"\"Le daba golpecitos\" with both pronouns becomes…", a:"Se los daba",
+        wrong:["Le los daba","Los le daba","Se las daba"],
+        why:"Golpecitos → los. Le → se before los." },
+      { q:"lo / la vs le depends on…", a:"Whether it's a direct or indirect object",
+        wrong:["Whether it's a person or an animal","Whether it's male or female","Whether it's past or present"],
+        why:"Same turtle, different pronouns — it's about what happens to it." },
+      { q:"TENER, nosotros, subjunctive:", a:"tengamos",
+        wrong:["tengomos","tenemos","tengemos"],
+        why:"tengo → teng- → tengamos." },
+      { q:"CONOCER, tú, subjunctive:", a:"conozcas",
+        wrong:["conozcos","conoces","conozces"],
+        why:"Tú always ends in -s with a/e — never -os." },
+      { q:"DAR, yo, subjunctive:", a:"dé",
+        wrong:["de","doy","dea"],
+        why:"The accent separates dé (give) from de (of)." },
+      { q:"IR, tú, subjunctive:", a:"vayas",
+        wrong:["vayos","vas","vayes"],
+        why:"vaya, vayas, vaya, vayamos, vayan." },
+      { q:"\"Espero que tú ___ (sacar) buenas notas.\"", a:"saques",
+        wrong:["saces","sacas","saque"],
+        why:"-car → qu before e." },
+      { q:"\"Es urgente que tú no ___ (jugar) todo el día.\"", a:"juegues",
+        wrong:["jueges","juegas","jugues"],
+        why:"u → ue in the stem, g → gu before e." },
+      { q:"\"Pablo y yo aconsejamos que ustedes ___ (ir) a Puebla.\"", a:"vayan",
+        wrong:["van","vayamos","vayas"],
+        why:"Ustedes → vayan." },
+      { q:"\"Ustedes insisten ___ que sus amigos se escapen.\"", a:"en",
+        wrong:["a","de","por"],
+        why:"The verb is <b>insistir en</b>. Keep the preposition." },
+      { q:"Which needs the infinitive, not the subjunctive?", a:"Quiero (aprender) español.",
+        wrong:["Quiero que tú (aprender) español.","Es importante que ellos (aprender) español.","Mis padres prefieren que yo (aprender) español."],
+        why:"No change of subject → infinitive: Quiero aprender." },
+      { q:"\"Prohibimos que tú ___ (viajar) sola.\"", a:"viajes",
+        wrong:["viajas","viaje","viajar"],
+        why:"-ar → -es for tú." },
+      { q:"Writing task: \"The man <b>returned</b> home.\" (preterite)", a:"El hombre regresó a casa",
+        wrong:["El hombre regresaba a casa","El hombre regresa a casa","El hombre regrese a casa"],
+        why:"A single completed event → preterite. The writing task requires 8+ preterite sentences." },
+      { q:"Writing task: \"He told them everything.\" (preterite)", a:"Les contó todo",
+        wrong:["Los contó todo","Les contaba todo","Se contó todo"],
+        why:"Told whom? → them = indirect → <b>les</b>. One finished event → contó." },
+      { q:"Writing task: \"I liked the story.\" (verb like gustar)", a:"Me gustó la historia",
+        wrong:["Yo gusté la historia","Me gusté la historia","Me gustaron la historia"],
+        why:"With gustar the thing liked is the subject. One story → gust<b>ó</b>; plural things → gustaron." },
+      { q:"\"A mis hermanos les ___ las aventuras.\" (fascinar, preterite)", a:"fascinaron",
+        wrong:["fascinó","fascinamos","fascinaban"],
+        why:"Las aventuras is plural → fascin<b>aron</b>. Works like gustar." },
+      { q:"Which sentence has a correct <b>double object pronoun</b>?", a:"El hombre nos lo contó",
+        wrong:["El hombre lo nos contó","El hombre le lo contó","El hombre nos le contó"],
+        why:"Indirect (nos) before direct (lo). Required once in the writing task." },
+      { flip:true, q:"Writing task checklist: what must your story conclusion include?",
+        a:"• 8+ sentences in the preterite\n• Vocabulary from both texts\n• 3 indirect object pronouns + 3 direct object pronouns\n• 1 sentence with double object pronouns (se lo / me la…)\n• 1 verb like gustar (encantar, interesar, fascinar, molestar, importar…)",
+        why:"From question 9 on the handout. The graded copy lost points on the pronouns and the double pronoun." },
+      { flip:true, q:"Explain in Spanish or English: when lo/la, when le?",
+        a:"lo/la = direct object (what or whom the verb acts on).\nle = indirect object (to/for whom), often alongside another direct object.",
+        why:"Question 7 on the handout — likely on the test." }
+    ]},
+
+  { id:"sp-past", name:"Preterite vs Imperfect", sub:"Choosing the right past tense",
+    items:[
+      { q:"\"Yo <em>era</em> alto\" vs \"Yo <em>fui</em> alto\" — which is the imperfect?", a:"era",
+        wrong:["fui","Both","Neither"],
+        why:"<b>Era</b> is imperfect, an ongoing past state. <b>Fui</b> is preterite, a completed event." },
+      { q:"\"Every summer we went to Tijuana.\"", a:"Imperfect — íbamos",
+        wrong:["Preterite — fuimos","Either works","Present — vamos"],
+        why:"\"Every summer\" signals a repeated habit, which takes the imperfect." },
+      { q:"\"Yesterday I scored two goals.\"", a:"Preterite — metí",
+        wrong:["Imperfect — metía","Either works","Future — meteré"],
+        why:"One finished event at a specific time." },
+      { q:"\"It was raining when the match started.\" The rain is...", a:"Imperfect — llovía",
+        wrong:["Preterite — llovió","Present — llueve","Future — lloverá"],
+        why:"Background scenery takes the imperfect; the interrupting event takes the preterite (<i>empezó</i>)." },
+      { q:"Telling time in the past always uses...", a:"The imperfect — eran las tres",
+        wrong:["The preterite — fueron las tres","Either one","The present"],
+        why:"Time, age, weather, and mental states in the past are imperfect by default." },
+      { q:"Which sentence is correct?", a:"Cuando era niño, jugaba todos los días",
+        wrong:["Cuando fui niño, jugué todos los días","Cuando era niño, jugué todos los días","Cuando fui niño, jugaba todos los días"],
+        why:"Both halves describe ongoing childhood habits, so both are imperfect." },
+      { flip:true, q:"Conjugate IR in the preterite: yo, tú, él, nosotros, ellos",
+        a:"fui, fuiste, fue, fuimos, fueron",
+        why:"Identical to SER in the preterite — context tells you which verb it is." },
+      { flip:true, q:"Name four triggers for the imperfect.",
+        a:"Habits and repeated actions • descriptions and background • time and age • ongoing mental or emotional states",
+        why:"Preterite is the snapshot; imperfect is the video running behind it." }
+    ]},
+
+  { id:"sp-serestar", name:"Ser / Estar and Por / Para", sub:"The two classic pairs",
+    items:[
+      { q:"\"Mi hermano ___ cansado.\" (tired)", a:"está",
+        wrong:["es","será","sería"],
+        why:"A temporary condition takes <b>estar</b>. Lasting traits take ser: <i>es alto</i>." },
+      { q:"\"La casa ___ en la ciudad.\"", a:"está",
+        wrong:["es","son","están"],
+        why:"Location takes <b>estar</b>, even permanent location. Events are the exception: <i>La fiesta es en mi casa</i>." },
+      { q:"\"Ella ___ paralegal.\" (profession)", a:"es",
+        wrong:["está","están","será"],
+        why:"Professions and identity take <b>ser</b>." },
+      { q:"\"Este regalo es ___ ti.\"", a:"para",
+        wrong:["por","pora","de por"],
+        why:"<b>Para</b> covers recipient, destination, purpose, deadline." },
+      { q:"\"Gracias ___ tu ayuda.\"", a:"por",
+        wrong:["para","pra","de"],
+        why:"Thanks for a <i>reason</i> or cause takes <b>por</b>." },
+      { q:"\"Caminamos ___ el parque.\" (through the park)", a:"por",
+        wrong:["para","en","a"],
+        why:"Movement <i>through</i> a space takes por. <i>Para el parque</i> would mean heading toward it as a destination." },
+      { q:"\"El ensayo es ___ el lunes.\" (due Monday)", a:"para",
+        wrong:["por","en","de"],
+        why:"Deadlines take <b>para</b>." },
+      { flip:true, q:"Give the memory split for POR vs PARA.",
+        a:"POR: cause, exchange, duration, through, on behalf of.\n\nPARA: recipient, destination, purpose, deadline, opinion.",
+        why:"Rough rule: POR looks backward at a reason, PARA looks forward at a goal." }
+    ]},
+
+  { id:"sp-subj", name:"The Subjunctive", sub:"When indicative is not enough",
+    items:[
+      { q:"Which triggers the subjunctive?", a:"Quiero que tú vengas",
+        wrong:["Sé que tú vienes","Creo que tú vienes","Es verdad que tú vienes"],
+        why:"Wanting, doubting, and emotion trigger subjunctive. Certainty keeps indicative." },
+      { q:"\"Ojalá que ___ (llover) mañana.\"", a:"llueva",
+        wrong:["llueve","llovió","lloverá"],
+        why:"<b>Ojalá</b> always takes the subjunctive — it is a wish, not a fact." },
+      { q:"Which is correct?", a:"No creo que sea buena idea",
+        wrong:["No creo que es buena idea","No creo que será buena idea","No creo que fue buena idea"],
+        why:"Negated belief expresses doubt, so subjunctive. Affirmative <i>creo que es</i> stays indicative." },
+      { q:"\"Es importante que tú ___ (estudiar).\"", a:"estudies",
+        wrong:["estudias","estudiaste","estudiarás"],
+        why:"Impersonal expressions of importance or necessity trigger the subjunctive." },
+      { q:"\"Si tuviera más tiempo, ___ más.\"", a:"estudiaría",
+        wrong:["estudiara","estudio","estudié"],
+        why:"Hypothetical: past subjunctive in the si-clause plus <b>conditional</b> in the result." },
+      { q:"Which does NOT trigger the subjunctive?", a:"Es obvio que...",
+        wrong:["Dudo que...","Espero que...","Es posible que..."],
+        why:"Obviousness and certainty keep the indicative. Doubt, hope, and possibility do not." },
+      { flip:true, q:"What does the WEIRDO acronym stand for?",
+        a:"Wishes • Emotions • Impersonal expressions • Recommendations • Doubt/denial • Ojalá",
+        why:"If the trigger clause fits WEIRDO and there is a subject change, use the subjunctive." }
+    ]},
+
+  { id:"sp-mech", name:"Accents, Pronouns & Gender", sub:"Written mechanics",
+    items:[
+      { q:"Which word needs a written accent?", a:"¿Cuándo? (question word)",
+        wrong:["Cuando (in a statement)","Como in \"como pan\"","Que in \"el libro que leí\""],
+        why:"Question and exclamation words carry accents: <i>qué, cuándo, cómo, dónde, quién</i>." },
+      { q:"Which sentence is written correctly?", a:"Sé que él tiene razón",
+        wrong:["Se que el tiene razon","Sé que el tiene razon","Se qué él tiene razón"],
+        why:"<b>Sé</b> (I know) vs <i>se</i>, and <b>él</b> (he) vs <i>el</i> (the). The accent changes the word's job." },
+      { q:"\"Se lo di\" — what does <em>lo</em> replace?", a:"The direct object (the thing given)",
+        wrong:["The indirect object (the person)","The subject","Nothing"],
+        why:"Indirect first, then direct. Le/les becomes <i>se</i> before lo/la/los/las." },
+      { q:"\"El agua\" is feminine but takes <em>el</em>. Why?", a:"Feminine nouns beginning with a stressed 'a' take el in the singular",
+        wrong:["It is actually masculine","It is a common error","All nouns in -a take el"],
+        why:"A sound rule. Plural returns to <b>las aguas</b> and adjectives stay feminine: <i>el agua fría</i>." },
+      { q:"Which noun is masculine despite ending in -a?", a:"El problema",
+        wrong:["La mesa","La casa","La puerta"],
+        why:"Greek-origin nouns ending in -ma are masculine: <i>el problema, el tema, el sistema, el programa</i>." },
+      { q:"Where do object pronouns go with a conjugated verb?", a:"Directly before it — lo veo",
+        wrong:["Directly after it — veo lo","At the end of the sentence","Either position"],
+        why:"Before a conjugated verb, but they may attach to the end of an infinitive or gerund: <i>voy a verlo</i>." },
+      { flip:true, q:"Order the double object pronouns and give an example.",
+        a:"Indirect before direct.   \"Me lo dio\" = he gave it to me.\n\nLe/les → se before lo/la/los/las: \"Se lo di.\"",
+        why:"Spanish never allows two l-pronouns in a row, which is why le becomes se." }
+    ]}
+  ]
+},
+
+/* ======================================================================
+   HISTORY -- World History: Modern Era (Ellis, 2022)
+   Unit I: Globalization.  Topic 2: Enlightenment thinkers.
+   ====================================================================== */
+hist: {
+  name:"History", sub:"World History — Modern Era", color:"var(--hist)",
+  lessons:[
+
+  { id:"h-glob", name:"Unit I: Globalization", sub:"Trade and world organizations",
+    items:[
+      { q:"Globalization is best defined as...", a:"The increasing interconnection of economies and cultures worldwide",
+        wrong:["One country conquering another","The end of international trade","A type of government"],
+        why:"It covers the movement of goods, people, money, and ideas across borders." },
+      { q:"The <em>WTO</em> primarily works to...", a:"Set and enforce the rules of international trade",
+        wrong:["Lend money for development projects","Coordinate global health responses","Command a military alliance"],
+        why:"World Trade Organization — trade agreements and disputes between member nations." },
+      { q:"The <em>World Bank</em> primarily...", a:"Lends money for long-term development projects",
+        wrong:["Sets tariffs","Runs vaccination campaigns","Settles trade disputes"],
+        why:"Infrastructure, education, poverty reduction — development lending." },
+      { q:"The <em>IMF</em> primarily...", a:"Stabilizes currencies and lends to countries in financial crisis",
+        wrong:["Builds schools and roads","Regulates the internet","Organizes the World Cup"],
+        why:"International Monetary Fund — short-term monetary stability rather than long-term development." },
+      { q:"The <em>WHO</em> is responsible for...", a:"Coordinating international public health",
+        wrong:["International trade rules","Currency exchange rates","Development loans"],
+        why:"World Health Organization — disease monitoring, health standards, pandemic response." },
+      { q:"The 2026 World Cup being hosted across three countries illustrates globalization because...", a:"A single event links economies, media, and cultures across borders",
+        wrong:["It proves soccer is the biggest sport","It shows borders no longer exist","It is only about tourism"],
+        why:"Shared broadcasting, cross-border travel, and multinational sponsorship are globalization in miniature." },
+      { q:"McDonald's adapting menus by country is an example of...", a:"Global brands adapting to local cultures",
+        wrong:["Cultural isolation","The end of local traditions","Protectionism"],
+        why:"Often called glocalization — global reach, local adaptation." },
+      { q:"A <em>tariff</em> is...", a:"A tax on imported goods",
+        wrong:["A ban on all trade","A trade agreement","A currency exchange rate"],
+        why:"Tariffs make imports more expensive, usually to protect domestic producers." },
+      { q:"<em>Outsourcing</em> in the garment industry means...", a:"Moving production to countries with lower labor costs",
+        wrong:["Banning imported clothing","Raising domestic wages","Selling only locally"],
+        why:"A central debate of the unit: lower consumer prices weighed against working conditions and lost local jobs." },
+      { q:"One common criticism of globalization is that it...", a:"Can widen inequality and exploit low-wage workers",
+        wrong:["Always lowers prices for everyone","Has no environmental effects","Eliminates cultural exchange"],
+        why:"The unit deliberately presents benefits and costs — be ready to argue both." },
+      { q:"Climate protest movements relate to globalization because...", a:"Environmental effects of global production cross national borders",
+        wrong:["They oppose all technology","They are purely local issues","They only concern one country"],
+        why:"Emissions and supply chains ignore borders, so responses have to be international too." },
+      { flip:true, q:"Match each organization to its job: IMF, World Bank, WHO, WTO.",
+        a:"IMF — currency stability and crisis lending.\nWorld Bank — long-term development loans.\nWHO — global public health.\nWTO — trade rules and disputes.",
+        why:"The classic mix-up is IMF vs World Bank: short-term stability vs long-term development." }
+    ]},
+
+  { id:"h-enlight", name:"Topic 2: The Enlightenment", sub:"Thinkers and their core ideas",
+    items:[
+      { q:"<em>Thomas Hobbes</em> argued that people need...", a:"A strong absolute ruler to prevent chaos",
+        wrong:["No government at all","A direct democracy","Rule by the church"],
+        why:"In <i>Leviathan</i> he called life without government \"nasty, brutish, and short.\"" },
+      { q:"<em>John Locke</em> believed government exists to...", a:"Protect natural rights: life, liberty, and property",
+        wrong:["Enforce the king's divine right","Control religion","Prevent all change"],
+        why:"He also argued people may overthrow a government that fails them — a direct influence on Jefferson." },
+      { q:"<em>Montesquieu</em> is best known for...", a:"Separation of powers into three branches",
+        wrong:["The social contract","Free-market economics","Ending the death penalty"],
+        why:"<i>The Spirit of the Laws</i> gave the U.S. Constitution its checks and balances." },
+      { q:"<em>Voltaire</em> championed above all...", a:"Freedom of speech and religious tolerance",
+        wrong:["Absolute monarchy","Economic protectionism","Women's suffrage"],
+        why:"He fought censorship and religious persecution relentlessly." },
+      { q:"<em>Rousseau</em> argued that legitimate authority comes from...", a:"The general will of the people",
+        wrong:["The monarch","The church","Inherited wealth"],
+        why:"<i>The Social Contract</i> opens: \"Man is born free, and everywhere he is in chains.\"" },
+      { q:"<em>Mary Wollstonecraft</em> argued that...", a:"Women deserve equal education and rights",
+        wrong:["Women should not read","Only men can reason","Education should be abolished"],
+        why:"<i>A Vindication of the Rights of Woman</i> — she held that women appeared inferior only because they were denied education." },
+      { q:"<em>Cesare Beccaria</em> focused on reforming...", a:"Criminal justice and punishment",
+        wrong:["Trade policy","Religious doctrine","Military strategy"],
+        why:"He opposed torture and the death penalty and argued punishment should be proportional and swift." },
+      { q:"<em>Adam Smith</em> is associated with...", a:"Free markets and the \"invisible hand\"",
+        wrong:["Communism","Absolute monarchy","Mercantilism"],
+        why:"<i>The Wealth of Nations</i>, 1776 — individual self-interest producing collective benefit." },
+      { q:"<em>Denis Diderot</em> is best known for...", a:"Compiling the Encyclopedia",
+        wrong:["Writing the U.S. Constitution","Inventing the printing press","Founding a monarchy"],
+        why:"It spread Enlightenment ideas widely and was repeatedly censored for exactly that reason." },
+      { q:"<em>Thomas Paine</em> wrote which influential pamphlet?", a:"Common Sense",
+        wrong:["The Social Contract","Leviathan","The Wealth of Nations"],
+        why:"It made independence a popular cause in plain language ordinary colonists could read." },
+      { q:"<em>Immanuel Kant</em> summarized the Enlightenment motto as...", a:"\"Dare to know\" — have the courage to use your own reason",
+        wrong:["\"Might makes right\"","\"Faith over reason\"","\"Obey the king\""],
+        why:"Sapere aude. He framed enlightenment as escaping self-imposed immaturity." },
+      { q:"Which thinker most directly shaped the Declaration of Independence?", a:"John Locke",
+        wrong:["Thomas Hobbes","Cesare Beccaria","Denis Diderot"],
+        why:"\"Life, liberty, and the pursuit of happiness\" reworks Locke's life, liberty, and property." },
+      { flip:true, q:"Hobbes vs Locke — state the core disagreement.",
+        a:"Hobbes: people are selfish, so an absolute ruler is needed for order.\n\nLocke: people are reasonable, government protects natural rights, and may be overthrown if it fails.",
+        why:"Both use a social contract and reach opposite conclusions about how much power to surrender." }
+    ]}
+  ]
+},
+
+/* ======================================================================
+   LEARNING TO DRIVE -- California DMV written permit test topics.
+   NOTE: verify current rules against the official CA Driver's Handbook.
+   ====================================================================== */
+drive: {
+  name:"Learning to Drive", sub:"California permit test", color:"var(--drive)",
+  lessons:[
+
+  { id:"d-signs", name:"Signs, Signals & Markings", sub:"Shapes, colors, and lines",
+    items:[
+      { q:"An <em>eight-sided</em> sign always means...", a:"Stop",
+        wrong:["Yield","Do not enter","Railroad crossing"],
+        why:"The octagon is reserved for stop, so it is recognizable even from behind or when covered in snow." },
+      { q:"A <em>downward-pointing triangle</em> means...", a:"Yield",
+        wrong:["Stop","School zone","Merge"],
+        why:"Slow down and give the right of way. Stop only if necessary." },
+      { q:"A <em>yellow diamond</em> sign is...", a:"A warning about conditions ahead",
+        wrong:["A regulatory law you must obey","A route marker","Construction only"],
+        why:"Yellow warns. White regulates. Orange means construction." },
+      { q:"An <em>orange</em> sign indicates...", a:"A construction or work zone",
+        wrong:["A school zone","A hospital","A scenic route"],
+        why:"Fines are typically doubled in work zones." },
+      { q:"A <em>solid yellow</em> line next to your lane means...", a:"No passing from your side",
+        wrong:["Passing is allowed","The road ends","A bike lane"],
+        why:"Yellow separates opposing traffic. Solid means do not cross to pass." },
+      { q:"A <em>broken white</em> line means...", a:"Lane change is permitted",
+        wrong:["No passing","Opposing traffic","Shoulder only"],
+        why:"White separates traffic moving the same direction. Broken means you may change lanes." },
+      { q:"A <em>flashing red</em> light means...", a:"Stop, then proceed when safe",
+        wrong:["Slow down only","Go, you have right of way","The light is broken, ignore it"],
+        why:"Treat it exactly like a stop sign." },
+      { q:"A <em>flashing yellow</em> light means...", a:"Slow down and proceed with caution",
+        wrong:["Come to a complete stop","Stop then go","Turn only"],
+        why:"You do not have to stop, but you must slow and be ready to." },
+      { q:"A <em>solid yellow arrow</em> means...", a:"Prepare to stop — the protected turn is ending",
+        wrong:["Turn freely, you are protected","Speed up to make the turn","Reverse"],
+        why:"The protected phase is ending. Clear the intersection or stop safely." },
+      { q:"Two <em>solid yellow</em> lines mean...", a:"No passing in either direction",
+        wrong:["Passing allowed both ways","A one-way street","A carpool lane"],
+        why:"You may still cross them to turn left into a driveway." },
+      { flip:true, q:"What do white, yellow, and orange signs mean?",
+        a:"White = regulatory, a law you must obey.\nYellow = warning of conditions ahead.\nOrange = construction or work zone.",
+        why:"Color tells you the sign's job before you can even read the words." }
+    ]},
+
+  { id:"d-row", name:"Right of Way & Intersections", sub:"Who goes first",
+    items:[
+      { q:"At a four-way stop, two cars arrive at the same time. Who goes first?", a:"The car on the right",
+        wrong:["The car on the left","The larger vehicle","Whoever moves first"],
+        why:"Simultaneous arrival means yield to the right." },
+      { q:"You are turning left at a green light with no arrow. You must...", a:"Yield to oncoming traffic and pedestrians",
+        wrong:["Turn immediately, you have right of way","Stop completely and wait for red","Honk and proceed"],
+        why:"A green ball allows the turn but grants no protection." },
+      { q:"A pedestrian is in an unmarked crosswalk at an intersection. You must...", a:"Yield — unmarked crosswalks still count",
+        wrong:["Proceed, only painted crosswalks count","Honk to warn them","Speed up to clear the intersection"],
+        why:"A crosswalk legally exists at most intersections whether painted or not." },
+      { q:"You are entering a freeway from an on-ramp. You should...", a:"Match the speed of freeway traffic and merge into a gap",
+        wrong:["Stop at the end of the ramp and wait","Merge at 30 mph regardless","Force your way in"],
+        why:"Stopping on an acceleration lane is dangerous. Use the ramp to get up to speed." },
+      { q:"An emergency vehicle approaches with lights and siren. You should...", a:"Pull over to the right edge and stop",
+        wrong:["Speed up to clear the road","Stop immediately in your lane","Continue at the same speed"],
+        why:"Right edge and stop, unless you are in an intersection — clear it first, then pull over." },
+      { q:"A school bus has flashing red lights on a two-lane road. You must...", a:"Stop in both directions until the lights stop flashing",
+        wrong:["Slow to 25 mph and pass","Pass on the left carefully","Only stop if children are visible"],
+        why:"On a divided highway, only traffic in the bus's direction must stop." },
+      { q:"You are at an intersection with a blind corner. The speed limit is...", a:"15 mph",
+        wrong:["25 mph","35 mph","No specific limit"],
+        why:"Blind intersections, alleys, and obstructed railroad crossings are all 15 mph in California." },
+      { q:"At a T-intersection, who has the right of way?", a:"Traffic on the through road",
+        wrong:["Traffic on the ending road","Whoever arrives first","The vehicle turning left"],
+        why:"The road that ends must yield to the road that continues." },
+      { q:"You may enter an intersection on a green light only if...", a:"You can clear it completely without blocking traffic",
+        wrong:["The light is green, always","There is a car ahead of you","You are turning right"],
+        why:"Blocking an intersection (\"gridlocking\") is a violation even on green." },
+      { q:"At an uncontrolled intersection with no signs, you should...", a:"Yield to any vehicle already in the intersection, then to the right",
+        wrong:["Proceed without slowing","Always stop fully","Honk once and go"],
+        why:"Treat it cautiously — the right-hand rule applies again." },
+      { flip:true, q:"State the general right-of-way principle.",
+        a:"Right of way is something you GIVE, never something you take. When in doubt, yield.",
+        why:"The law describes who must yield, not who is entitled to go." }
+    ]},
+
+  { id:"d-speed", name:"Speed, Space & Safe Driving", sub:"Limits and following distance",
+    items:[
+      { q:"California's <em>Basic Speed Law</em> says...", a:"Never drive faster than is safe for current conditions",
+        wrong:["Always drive the posted limit","The limit is 65 everywhere","Speed limits are suggestions"],
+        why:"In fog or rain, driving the posted limit can still be illegal if it is unsafe." },
+      { q:"Speed limit in a residential or business district unless posted otherwise?", a:"25 mph",
+        wrong:["35 mph","15 mph","45 mph"],
+        why:"25 mph is the California default for residential and business districts." },
+      { q:"Speed limit in a school zone when children are present?", a:"25 mph or lower where posted",
+        wrong:["35 mph","45 mph","No limit if no children visible"],
+        why:"Many zones post 15 mph. Slow down regardless of whether you see anyone." },
+      { q:"The recommended following distance in good conditions is...", a:"Three seconds",
+        wrong:["One second","One car length","Ten seconds"],
+        why:"Pick a fixed object; if you reach it before counting three, you are too close. Add time in bad weather." },
+      { q:"Following distance in rain or fog should be...", a:"Increased to four seconds or more",
+        wrong:["Kept the same","Reduced to stay visible","Exactly two seconds"],
+        why:"Stopping distance grows substantially on wet roads." },
+      { q:"<em>Hydroplaning</em> means...", a:"Tires ride on water and lose contact with the road",
+        wrong:["The engine floods","Brakes overheat","The windshield fogs"],
+        why:"If it happens, ease off the gas — do not brake hard or steer sharply." },
+      { q:"Your car's <em>blind spot</em> is best checked by...", a:"Turning your head to look over your shoulder",
+        wrong:["The rearview mirror alone","Side mirrors alone","Listening for other cars"],
+        why:"Mirrors do not cover it. A quick head check does." },
+      { q:"When driving at night you should...", a:"Reduce speed because you cannot see as far",
+        wrong:["Use high beams at all times","Follow more closely to see better","Drive faster since traffic is lighter"],
+        why:"Never outdrive your headlights — be able to stop within the distance you can see." },
+      { q:"You must dim high beams within how far of an oncoming vehicle?", a:"500 feet",
+        wrong:["100 feet","50 feet","1000 feet"],
+        why:"And within 300 feet when following another vehicle." },
+      { q:"If your car starts to skid, you should...", a:"Ease off the gas and steer where you want to go",
+        wrong:["Brake hard immediately","Turn the wheel sharply the other way","Accelerate through it"],
+        why:"Look and steer toward your intended path. Hard braking usually makes a skid worse." },
+      { flip:true, q:"How do you measure a three-second following distance?",
+        a:"Watch the car ahead pass a fixed object, then count \"one-thousand-one, one-thousand-two, one-thousand-three.\" If you pass it before three, back off.",
+        why:"It scales automatically with speed, which is why it beats counting car lengths." }
+    ]},
+
+  { id:"d-laws", name:"Laws, Alcohol & Teen Rules", sub:"Provisional license restrictions",
+    items:[
+      { q:"Blood alcohol limit for drivers <em>under 21</em> in California?", a:"0.01% — zero tolerance",
+        wrong:["0.08%","0.05%","0.02%"],
+        why:"Effectively zero. A single drink can end a provisional license." },
+      { q:"Blood alcohol limit for drivers 21 and over?", a:"0.08%",
+        wrong:["0.01%","0.05%","0.10%"],
+        why:"0.04% applies to commercial drivers." },
+      { q:"Drivers under 18 may use a cell phone while driving...", a:"Not at all — not even hands-free",
+        wrong:["Hands-free only","For calls but not texts","While stopped at lights"],
+        why:"Stricter than the adult rule. Adults may use hands-free; under 18 may not use one at all." },
+      { q:"During the first 12 months of a provisional license, you may not drive...", a:"Between 11 p.m. and 5 a.m. without a licensed adult 25 or older",
+        wrong:["On freeways at any time","After 8 p.m. ever","Outside your home county"],
+        why:"One of the two core provisional restrictions." },
+      { q:"During the first 12 months, you may not transport passengers...", a:"Under 20 without a licensed adult 25 or older",
+        wrong:["Of any age, ever","Over 25","In the back seat"],
+        why:"The other core restriction — aimed squarely at teen-passenger crash risk." },
+      { q:"\"Implied consent\" means that by driving in California you agree to...", a:"Chemical testing if lawfully arrested for DUI",
+        wrong:["Random vehicle searches","Annual inspections","Sharing your driving record"],
+        why:"Refusing a test brings its own penalties, separate from a DUI conviction." },
+      { q:"Which factor actually reduces blood alcohol content?", a:"Time — nothing else",
+        wrong:["Coffee","A cold shower","Exercise"],
+        why:"Your liver processes alcohol at a fixed rate. Coffee makes you an alert impaired driver, not a sober one." },
+      { q:"Seat belt law in California requires...", a:"All occupants to be properly restrained",
+        wrong:["Only the driver","Only front seat occupants","Only on freeways"],
+        why:"The driver is responsible for passengers under 16." },
+      { q:"If you are involved in a collision, you must first...", a:"Stop and check for injuries",
+        wrong:["Drive to a police station","Leave if damage looks minor","Move the cars before anything else"],
+        why:"Leaving the scene is a serious crime regardless of fault." },
+      { q:"You must report a collision to DMV within 10 days if...", a:"There is injury, death, or property damage over the reporting threshold",
+        wrong:["Any time paint is scratched","Only if police did not come","Never, insurance handles it"],
+        why:"Form SR-1, and it is required regardless of who was at fault. Verify the current dollar threshold." },
+      { q:"A yellow curb means...", a:"Loading zone — stop only long enough to load or unload",
+        wrong:["No stopping at any time","Passenger loading only","Free parking"],
+        why:"White = passenger loading, green = limited time, blue = disabled, red = no stopping." },
+      { flip:true, q:"Name the two main provisional license restrictions in the first 12 months.",
+        a:"1. No driving between 11 p.m. and 5 a.m.\n2. No passengers under 20.\n\nBoth are lifted if a licensed adult 25 or older rides along.",
+        why:"These two account for most provisional-license violations." }
+    ]}
+  ]
+}
+
+};
+
+/* ---------------------------------------------------------------- config */
+const PROFILES   = ["Miles", "Santiago"];
+const ROUND_SIZE = 10;
+const MAX_BOX    = 3;
+const STORE      = "studyride.v2";
+
+/* ----------------------------------------------------------------- state */
+let db      = load();
+let who     = db.lastWho || null;
+let subject = null;          // subject key
+let lesson  = null;          // lesson object
+let resetting = false;       // reset mode on the lessons screen
+let pendingReset = null;     // id awaiting confirm tap
+let deck = [], at = 0, right = 0, answered = false;
+
+const $ = id => document.getElementById(id);
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; }
+  catch (e) { return {}; }
+}
+function save(){
+  try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
+}
+
+/* Per-card memory: db[who][subject][lessonId][cardIndex] = box 1..MAX_BOX */
+function boxes(w, s, lid){
+  db[w] = db[w] || {};
+  db[w][s] = db[w][s] || {};
+  db[w][s][lid] = db[w][s][lid] || {};
+  return db[w][s][lid];
+}
+function boxOf(w, s, lid, i){ return boxes(w, s, lid)[i] || 1; }
+
+function lessonMastery(w, s, les){
+  const b = boxes(w, s, les.id);
+  let sum = 0;
+  for (let i = 0; i < les.items.length; i++) sum += ((b[i] || 1) - 1);
+  return Math.round(100 * sum / (les.items.length * (MAX_BOX - 1)));
+}
+function subjectMastery(w, s){
+  const ls = CONTENT[s].lessons;
+  let done = 0, total = 0;
+  ls.forEach(les => {
+    const b = boxes(w, s, les.id);
+    for (let i = 0; i < les.items.length; i++) done += ((b[i] || 1) - 1);
+    total += les.items.length * (MAX_BOX - 1);
+  });
+  return Math.round(100 * done / total);
+}
+function subjectCards(s){
+  return CONTENT[s].lessons.reduce((n, l) => n + l.items.length, 0);
+}
+
+function resetLesson(w, s, lid){
+  if (db[w] && db[w][s]) delete db[w][s][lid];
+  save();
+}
+function resetSubject(w, s){
+  if (db[w]) delete db[w][s];
+  save();
+}
+
+/* Weighted pick: a box-1 card is 5x likelier to be drawn than a box-3 card,
+   so missed material returns without solid material disappearing. */
+function buildDeck(s, les){
+  const n = les.items.length;
+  const weights = { 1:5, 2:2, 3:1 };
+  const pool = [];
+  for (let i = 0; i < n; i++){
+    const w = weights[boxOf(who, s, les.id, i)] || 1;
+    for (let k = 0; k < w; k++) pool.push(i);
+  }
+  const picked = [], seen = {};
+  while (picked.length < Math.min(les.round || ROUND_SIZE, n) && pool.length){
+    const idx = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    if (!seen[idx]){ seen[idx] = 1; picked.push(idx); }
+  }
+  return picked;
+}
+
+function shuffle(a){
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = r[i]; r[i] = r[j]; r[j] = t;
+  }
+  return r;
+}
+
+/* ----------------------------------------------------------------- views */
+function show(name){
+  ["gate","subjects","lessons","teach","quiz","done"]
+    .forEach(v => $(v).classList.toggle("hide", v !== name));
+  window.scrollTo(0, 0);
+}
+
+function renderGate(){
+  $("whoList").innerHTML = PROFILES
+    .map(p => '<button class="who-btn" data-who="' + p + '">' + p + '</button>').join("");
+  $("whoList").querySelectorAll("[data-who]").forEach(b => {
+    b.onclick = () => { who = b.dataset.who; db.lastWho = who; save(); renderSubjects(); };
+  });
+  show("gate");
+}
+
+function renderSubjects(){
+  $("whoChip").textContent = who;
+  $("subjList").innerHTML = Object.keys(CONTENT).map(k => {
+    const c = CONTENT[k], m = subjectMastery(who, k);
+    return '<button class="row" data-s="' + k + '">' +
+      '<span class="dot" style="background:' + c.color + '"></span>' +
+      '<span class="n"><b>' + c.name + '</b>' +
+      '<span>' + c.sub + ' &middot; ' + c.lessons.length + ' lessons &middot; ' + m + '% solid</span>' +
+      '<span class="bar"><i style="width:' + Math.max(m,2) + '%;background:' + c.color + '"></i></span>' +
+      '</span><span class="go">&rsaquo;</span></button>';
+  }).join("");
+  $("subjList").querySelectorAll("[data-s]").forEach(b => {
+    b.onclick = () => renderLessons(b.dataset.s);
+  });
+  const cards = Object.keys(CONTENT).reduce((n,k) => n + subjectCards(k), 0);
+  $("subjNote").innerHTML = cards + " cards across " + Object.keys(CONTENT).length +
+    " subjects &middot; works offline<br>Cards you miss come back sooner.";
+  show("subjects");
+}
+
+function renderLessons(s){
+  subject = s;
+  const c = CONTENT[s];
+  $("lessTitle").innerHTML = c.name + "<small>" + c.sub + "</small>";
+  $("resetBanner").classList.toggle("hide", !resetting);
+  $("resetMode").classList.toggle("on", resetting);
+  $("resetAll").classList.toggle("hide", !resetting);
+  $("resetAll").textContent = (pendingReset === "__all__")
+    ? "Tap again to confirm — clears all " + c.lessons.length + " lessons"
+    : "Reset every lesson in this subject";
+
+  $("lessList").innerHTML = c.lessons.map(les => {
+    const m = lessonMastery(who, s, les);
+    const confirming = pendingReset === les.id;
+    const right = resetting
+      ? '<span class="reset-btn">' + (confirming ? "Confirm" : "Reset") + '</span>'
+      : '<span class="go">&rsaquo;</span>';
+    return '<button class="row" data-l="' + les.id + '">' +
+      '<span class="n"><b>' + les.name + '</b>' +
+      '<span>' + les.sub + ' &middot; ' + les.items.length + ' cards &middot; ' + m + '% solid' +
+        (les.teach ? ' &middot; has a lesson' : '') + '</span>' +
+      '<span class="bar"><i style="width:' + Math.max(m,2) + '%;background:' + c.color + '"></i></span>' +
+      '</span>' + right + '</button>';
+  }).join("");
+
+  $("lessList").querySelectorAll("[data-l]").forEach(b => {
+    b.onclick = () => {
+      const les = c.lessons.find(x => x.id === b.dataset.l);
+      if (!resetting) return openLesson(les);
+      if (pendingReset === les.id){ resetLesson(who, s, les.id); pendingReset = null; }
+      else pendingReset = les.id;
+      renderLessons(s);
+    };
+  });
+  show("lessons");
+}
+
+function openLesson(les){
+  lesson = les;
+  if (les.teach) return renderTeach();
+  startRound();
+}
+
+function renderTeach(){
+  const c = CONTENT[subject];
+  $("teachTitle").innerHTML = lesson.name + "<small>" + c.name + "</small>";
+  $("teachIdea").innerHTML = lesson.teach.idea.map(p =>
+    (typeof p === "string") ? "<p>" + p + "</p>" : '<div class="formula">' + p.f + '</div>'
+  ).join("");
+  const ex = lesson.teach.ex;
+  $("teachEx").innerHTML =
+    "<p><b>" + ex.q + "</b></p>" +
+    ex.steps.map((s,i) =>
+      '<div class="step"><span class="i">' + (i+1) + '</span><span>' + s + '</span></div>').join("") +
+    '<div class="ans">Answer: <span>' + ex.a + '</span></div>';
+  show("teach");
+}
+
+function startRound(){
+  deck = buildDeck(subject, lesson);
+  at = 0; right = 0;
+  $("quizTitle").innerHTML = lesson.name + "<small>" + CONTENT[subject].name + "</small>";
+  renderCard();
+  show("quiz");
+}
+
+function renderCard(){
+  answered = false;
+  const c = CONTENT[subject], item = lesson.items[deck[at]];
+  $("count").textContent = (at + 1) + " / " + deck.length;
+  $("qbar").style.width = ((at / deck.length) * 100) + "%";
+  $("qbar").style.background = c.color;
+  $("qtag").textContent = item.flip ? "Think it through, then flip" : lesson.sub;
+  $("qtext").innerHTML = item.q;
+  $("reveal").classList.add("hide");
+  $("why").innerHTML = "";
+
+  const box = $("opts");
+  box.innerHTML = "";
+  box.classList.remove("hide");
+
+  if (item.flip){
+    const b = document.createElement("button");
+    b.className = "primary";
+    b.textContent = "Show answer";
+    b.onclick = () => flip(item);
+    box.appendChild(b);
+  } else {
+    shuffle([item.a].concat(item.wrong)).forEach((t, i) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = '<span class="k">' + "ABCD"[i] + '</span><span class="t">' + t + '</span>';
+      b.onclick = () => answer(b, t === item.a, item);
+      box.appendChild(b);
+    });
+  }
+}
+
+function flip(item){
+  $("opts").innerHTML =
+    '<div class="card" style="min-height:0;margin-bottom:14px">' +
+      '<div class="tag">Answer</div><p class="q">' +
+      String(item.a).replace(/\n/g, "<br>") + '</p></div>' +
+    '<div class="row2">' +
+      '<button class="grade got" id="gGot">Got it</button>' +
+      '<button class="grade miss" id="gMiss">Missed it</button></div>';
+  $("gGot").onclick  = () => grade(true, item);
+  $("gMiss").onclick = () => grade(false, item);
+}
+
+function answer(btn, ok, item){
+  if (answered) return;
+  answered = true;
+  const kids = $("opts").children;
+  for (let i = 0; i < kids.length; i++){
+    const el = kids[i], t = el.querySelector(".t");
+    if (t && t.textContent === item.a) el.classList.add("right");
+    else if (el === btn) el.classList.add("wrong");
+    else el.classList.add("dim");
+    el.onclick = null;
+  }
+  record(ok, item);
+}
+
+function grade(ok, item){
+  $("opts").classList.add("hide");
+  record(ok, item);
+}
+
+function record(ok, item){
+  if (ok) right++;
+  const b = boxes(who, subject, lesson.id), i = deck[at];
+  b[i] = ok ? Math.min(MAX_BOX, boxOf(who, subject, lesson.id, i) + 1) : 1;
+  save();
+  const lead = ok
+    ? '<b style="color:var(--ok)">Correct.</b> '
+    : '<b style="color:var(--no)">Not quite.</b> ';
+  const body = item.why || (item.flip ? "" : "The answer is <b>" + item.a + "</b>.");
+  $("why").innerHTML = lead + body;
+  $("nextBtn").textContent = (at + 1 >= deck.length) ? "See results" : "Next";
+  $("reveal").classList.remove("hide");
+}
+
+function next(){
+  at++;
+  if (at >= deck.length) return finish();
+  renderCard();
+}
+
+function finish(){
+  const pct = Math.round(100 * right / deck.length);
+  $("scoreNum").textContent = right + "/" + deck.length;
+  $("scoreNum").style.color = pct >= 80 ? "var(--ok)" : pct >= 50 ? "var(--text)" : "var(--no)";
+  $("doneMsg").textContent =
+    pct === 100 ? "Perfect round." :
+    pct >= 80   ? "Strong round." :
+    pct >= 50   ? "Getting there." : "Worth another pass.";
+  $("doneSub").textContent = lesson.name + " is now " +
+    lessonMastery(who, subject, lesson) + "% solid.";
+  $("resetThis").textContent = "Reset this lesson's score";
+  show("done");
+}
+
+/* ---------------------------------------------------------------- wiring */
+$("nextBtn").onclick   = next;
+$("againBtn").onclick  = startRound;
+$("lessonsBtn").onclick= () => renderLessons(subject);
+$("quitBtn").onclick   = () => renderLessons(subject);
+$("teachBack").onclick = () => renderLessons(subject);
+$("teachGo").onclick   = startRound;
+$("lessBack").onclick  = () => { resetting = false; pendingReset = null; renderSubjects(); };
+$("whoChip").onclick   = renderGate;
+
+$("resetMode").onclick = () => {
+  resetting = !resetting; pendingReset = null; renderLessons(subject);
+};
+$("resetAll").onclick = () => {
+  if (pendingReset === "__all__"){ resetSubject(who, subject); pendingReset = null; }
+  else pendingReset = "__all__";
+  renderLessons(subject);
+};
+$("resetThis").onclick = function(){
+  if (this.dataset.armed){
+    resetLesson(who, subject, lesson.id);
+    delete this.dataset.armed;
+    renderLessons(subject);
+  } else {
+    this.dataset.armed = "1";
+    this.textContent = "Tap again to confirm";
+  }
+};
+
+/* Keyboard shortcuts -- handy while editing content on a laptop */
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("hide")) return;
+  if (!$("reveal").classList.contains("hide") && (e.key === "Enter" || e.key === " ")){
+    e.preventDefault(); next(); return;
+  }
+  const k = "abcd".indexOf(e.key.toLowerCase());
+  const opts = $("opts").querySelectorAll(".opt");
+  if (k > -1 && opts[k]) opts[k].click();
+});
+
+who ? renderSubjects() : renderGate();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
